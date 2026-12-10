@@ -1,5 +1,5 @@
 window.ECOPITA_SITE = {"group":"btl","baseUrl":"https://bethelight-eco.github.io"};
-// 既定OFF。設定例 window.ECOPITA_FORM_READ_SITE = {baseUrl:'https://example.invalid',siteSlot:'main',timeoutMs:5000,enabled:{staff_lookup:false}};
+if (window.ECOPITA_SITE && window.ECOPITA_SITE.group === 'main') window.ECOPITA_FORM_READ_SITE = {baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app',siteSlot:'main',timeoutMs:5000,enabled:{quote_lookup:true,reserve_lookup:true,receipt_lookup:false,lookup:true,duplicate_guard_lookup:true,staff_lookup:true}};
 
 // Site identity is a display hint; the server independently authorizes every group read.
 (function(root) {
@@ -118,6 +118,10 @@ window.ECOPITA_SITE = {"group":"btl","baseUrl":"https://bethelight-eco.github.io
 
 // Form beacon (stage I): after a form lookup the page sends one observation request. Remove this line to stop.
 window.ECOPITA_FORM_BEACON = { enabled: true, mode: 'pilot', limit: 20 };
+window.ECOPITA_LOGIN_CLOUD_URL = "https://plan2-control-68jgmyu8.an.gateway.dev/v1/login";
+if (window.ECOPITA_SITE && window.ECOPITA_SITE.group !== 'main') window.ECOPITA_COMPANY_LOGIN_CLOUD_URL = "https://plan2-control-68jgmyu8.an.gateway.dev/v1/login";
+// Report photo (paper slip): stage the photo to db-write when selected; main site only. Remove this line to stop.
+if (window.ECOPITA_SITE && window.ECOPITA_SITE.group === 'main') window.REPORT_PHOTO_CLOUD_STAGE = true;
 
 (function(root) {
   'use strict';

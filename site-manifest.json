@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "btl",
-  "source_commit": "17b38acef996990ff6495c2038597f590682d57b",
+  "source_commit": "e871d95cb0f2aee19bf2da8569ce0c8814992914",
   "excluded": [
     ".git",
     "woff-test",
@@ -26,8 +26,8 @@
     },
     {
       "path": "cases.html",
-      "size": 28849,
-      "sha256": "5dd7195423a58bea68e08477cfa13075c635ea4280d9c24b510943438f374408"
+      "size": 30412,
+      "sha256": "c84c57426da746eb64a5caaafca1429362349bba0ecae90d68c956b42063b6af"
     },
     {
       "path": "company_dashboard.html",
@@ -76,8 +76,8 @@
     },
     {
       "path": "form-read-wiring.js",
-      "size": 4315,
-      "sha256": "1f4271055b64a2eb218926d15dfa3752b3d0f82eb6d8d2e6bc3102eb64301e02"
+      "size": 4363,
+      "sha256": "d209729b76e06b406443c332d16a69e9f0b3a7e8492c4d3600acdb58880f46ab"
     },
     {
       "path": "form-session-read.js",
@@ -106,13 +106,13 @@
     },
     {
       "path": "login.html",
-      "size": 28046,
-      "sha256": "9aaaddda3c2e00104ec733533a85198fe3cb552f50255d8a20b9dc3e9dea8138"
+      "size": 30046,
+      "sha256": "3e526fd84624ba9dddbdb56852a5c2d8f8c817d61e221df845b8d1d82b627e62"
     },
     {
       "path": "portal.html",
-      "size": 53032,
-      "sha256": "fe4026c640ff51ebfc58143cfaf84e57a52d9108f53d60a25e5fd6ffeff4639a"
+      "size": 60776,
+      "sha256": "cbd9701b9f64c79ee841f05976c3fb08832496333b47a4b849e273324211b95e"
     },
     {
       "path": "privacy.html",
@@ -185,14 +185,19 @@
       "sha256": "a31293875c5117e050dd7a52cc5db3419a201ecf804f6838ab4cc662af6bd525"
     },
     {
+      "path": "shared-portal-company.js",
+      "size": 4400,
+      "sha256": "1a60b39fba29ed204ae50c3cab1f6975e9c7928c2ed8e0debe1af768a35cbacd"
+    },
+    {
       "path": "shared-screen-latency.js",
       "size": 12791,
       "sha256": "b22c0db35200ff4f0a26a607aff2775202ef625af1bb4a06800d7b653be0492e"
     },
     {
       "path": "shared-site-config.js",
-      "size": 7514,
-      "sha256": "0e51d98afe909462908946f6bfd9a7ccd7774e9bc78827026a6f3ccc31076132"
+      "size": 8149,
+      "sha256": "bde027ebfa5f2d5ca9a9e4d92226f3321a5e7b280d8fa929e5d035ab0d5d137c"
     },
     {
       "path": "write-async-status.js",
