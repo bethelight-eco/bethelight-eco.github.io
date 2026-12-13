@@ -1,8 +1,9 @@
 window.ECOPITA_SITE = {"group":"btl","baseUrl":"https://bethelight-eco.github.io"};
-if (window.ECOPITA_SITE.group === 'main') window.ECOPITA_DOCUMENT_COMMAND = {enabled:true};
+if (window.ECOPITA_SITE.group === 'main') window.ECOPITA_DOCUMENT_COMMAND = {enabled:true,siteSlot:'main',groupId:'main'};
 if (window.ECOPITA_SITE.group === 'main') window.ECOPITA_LATENCY_CLOUD_URL = 'https://portal-shadow-mhfanijn6a-an.a.run.app/v1/latency-browser';
 if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_ORDER_COMMAND = {enabled:true, mode:'shadow', baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app'};
 if (window.ECOPITA_SITE && window.ECOPITA_SITE.group === 'main') window.ECOPITA_FORM_READ_SITE = {baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app',siteSlot:'main',timeoutMs:5000,enabled:{quote_lookup:true,reserve_lookup:true,receipt_lookup:false,lookup:true,duplicate_guard_lookup:true,staff_lookup:true}};
+if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_S4_SCREENS = {reserve:'gas', expense:'cloud', estimate:'cloud', pilotStaff:[], gasFallback:{reserve:true, expense:false, estimate:true}};
 
 // Site identity is a display hint; the server independently authorizes every group read.
 (function(root) {
@@ -127,6 +128,121 @@ if (window.ECOPITA_SITE && window.ECOPITA_SITE.group !== 'main') window.ECOPITA_
 if (window.ECOPITA_SITE && window.ECOPITA_SITE.reportPhotoEnabled === true) window.REPORT_PHOTO_CLOUD_STAGE = true;
 window.ECOPITA_CARD_PAY = { mode: 'live', endpoint: 'https://portal-shadow-mhfanijn6a-an.a.run.app/v1/card-pay' };
 
+window.ECOPITA_COMPANY_DASHBOARD_F5 = {mode:'primary',origin:'https://portal-shadow-mhfanijn6a-an.a.run.app'};
+
+window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
+  portal: {mode:'off',origin:''}, reward: {mode:'off',origin:''},
+  cases: {mode:'off',origin:''}, contract_list: {mode:'off',origin:''}
+});
+
+// BEGIN GENERATED MAIN COMPANY READ SLOTS
+// END GENERATED MAIN COMPANY READ SLOTS
+// 0353 company reads. Change only the reviewed company/operation cell for rollout.
+(function(root) {
+  'use strict';
+  var modes = {
+    site_2: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'},
+    site_3: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'}
+  };
+  var service = 'https://portal-shadow-mhfanijn6a-an.a.run.app';
+  function mainCompanySlot(group) {
+    var groups = root.ECOPITA_COMPANY_READ_SLOTS;
+    if (typeof group !== 'string' || !groups || Object.getPrototypeOf(groups) !== Object.prototype) return null;
+    var entries = Object.entries(groups), used = new Set();
+    for (var [id, candidate] of entries) {
+      if (!/^[a-z][a-z0-9_]{0,31}$/.test(id) || id === 'main' || typeof candidate !== 'string' ||
+          !/^site_[2-8]$/.test(candidate) || used.has(candidate)) return null;
+      used.add(candidate);
+    }
+    if (!Object.hasOwn(groups, group)) return null;
+    var target = groups[group];
+    return Object.hasOwn(modes, target) ? target : null;
+  }
+  function slot(group) {
+    var site = root.ECOPITA_SITE, config = root.ECOPITA_FORM_READ_SITE;
+    if (!site || !config || config.baseUrl !== service || site.baseUrl !== root.location.origin) return null;
+    if (site.group === 'main') {
+      return root.location.origin === 'https://hg-eco.github.io' && config.siteSlot === 'main'
+        ? mainCompanySlot(group) : null;
+    }
+    if (group && group !== site.group) return null;
+    return Object.hasOwn(modes, config.siteSlot) && config.groupId === site.group ? config.siteSlot : null;
+  }
+  function mode(op, group) {
+    var target = slot(group);
+    return target && Object.hasOwn(modes[target], op) ? modes[target][op] : 'off';
+  }
+  function liveToken(token) {
+    try {
+      var session = JSON.parse(root.localStorage.getItem('ecopita_session'));
+      return !!token && session?.token === token && !!session.staffId && (Number(session.expiresAt) || Date.parse(session.expiresAt)) > Date.now();
+    } catch (_) { return false; }
+  }
+  function valid(op, p, v, group) {
+    if (!v || v.ok !== true) return false;
+    if (op === 'cases') return Array.isArray(v.rows) && typeof v.is_admin === 'boolean';
+    if (op === 'portal') return Array.isArray(v.rows) && Array.isArray(v.viewableMembers) && typeof v.is_admin === 'boolean';
+    if (op === 'company_dashboard') return v.mode === 'group' && v.group?.id === group && Array.isArray(v.ranking) && !!v.period;
+    if (op === 'reward') {
+      if (p.action === 'access') return typeof v.canViewGroupReward === 'boolean';
+      if (p.action === 'viewReferree') return Array.isArray(v.weeks) && v.groupId === group && v.viewStaffId === p.referreeStaffId;
+      return v.groupReward === true && v.groupId === group && Array.isArray(v.weeks) && typeof v.startDate === 'string';
+    }
+    return false;
+  }
+  function load(op, group, token, payload, current, existing) {
+    if (op === 'receipt_lookup' && /^(?:CP|EC|HC)-00000000$/.test(payload.case_id)) return existing();
+    var flag = mode(op, group);
+    if (flag !== 'primary' && flag !== 'shadow') return existing();
+    var target = slot(group);
+    function active() { return !root.ECOPITA_SITE_BLOCKED && slot(group) === target && liveToken(token) && current(); }
+    function denied() { return {ok:false,error:'permission_denied',companyReadBlocked:true}; }
+    if (!active()) return flag === 'shadow' ? existing() : denied();
+    async function read() {
+      var headers = {'Content-Type':'application/json','X-Read-Contract':'f5-fake-v1',
+        'X-Request-ID':root.crypto.randomUUID(), Authorization:'Bearer '+token};
+      if (root.ECOPITA_SITE.group === 'main') headers['X-Company-Site'] = target;
+      return root.fetch(service+'/interface/f5/company/read/'+op, {
+        method:'POST',headers:headers,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+        cache:'no-store',signal:AbortSignal.timeout(10000),body:JSON.stringify({operation:op,payload:payload})
+      });
+    }
+    if (flag === 'shadow') {
+      var baseline = existing();
+      Promise.resolve().then(function() { if (active()) return read(); }).catch(function(){});
+      return baseline;
+    }
+    async function fallback() {
+      if (!active()) return denied();
+      var result = await existing();
+      return active() ? result : denied();
+    }
+    return (async function() {
+      var response;
+      try { response = await read(); } catch (_) { return denied(); }
+      if (!active()) return denied();
+      if (response.status === 503) return fallback();
+      if (response.status === 404) {
+        var unavailable;
+        try { unavailable = await response.json(); } catch (_) { return denied(); }
+        return unavailable?.contract === 'f5-fake-v1' && unavailable.state === 'blocked' && unavailable.reason === 'operation_off' ? fallback() : denied();
+      }
+      if (response.status !== 200) return denied();
+      var body;
+      try { body = await response.json(); } catch (_) { return denied(); }
+      if (!active() || body?.state !== 'ready' || body.contract !== 'f5-fake-v1') return denied();
+      if (body.mode === 'shadow') return fallback();
+      if (body.mode !== 'primary') return denied();
+      if (op === 'receipt_lookup') {
+        try { return root.S2FormRead.companyReceipt(body.value,payload.case_id); } catch (_) { return denied(); }
+      }
+      return valid(op,payload,body.value,group || root.ECOPITA_SITE.group)
+        ? body.value : denied();
+    })();
+  }
+  root.ECOPITA_COMPANY_READ = Object.freeze({mode:mode,load:load});
+})(window);
+
 (function(root) {
   'use strict';
   var LABEL = "株式会社Be the light";
@@ -147,3 +263,4 @@ window.ECOPITA_CARD_PAY = { mode: 'live', endpoint: 'https://portal-shadow-mhfan
     else mark();
   } catch (e) {}
 })(window);
+window.ECOPITA_FORM_READ_SITE = JSON.parse("{\"enabled\":{\"quote_lookup\":true},\"siteSlot\":\"site_4\",\"groupId\":\"btl\",\"baseUrl\":\"https://portal-shadow-mhfanijn6a-an.a.run.app\",\"timeoutMs\":5000}");
