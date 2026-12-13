@@ -86,8 +86,8 @@
     },
     {
       "path": "form-session-read.js",
-      "size": 8288,
-      "sha256": "488bb977719a728b3b1443216ab6ac68b06c79931bbe596f0c1839f8c3a305d0"
+      "size": 8609,
+      "sha256": "62c3465413a681ccb2855846f9dc772e1cf5c6cec1c383e6ce5962f4391fabd8"
     },
     {
       "path": "go.html",
@@ -131,8 +131,8 @@
     },
     {
       "path": "receipt.html",
-      "size": 51584,
-      "sha256": "b964f35c9a216d850875abf86168f69b8a9a3ef99fc84ece4df8da67062b7b67"
+      "size": 52335,
+      "sha256": "0b92c512936219d5589dea232636adebfbd548a188c9a4d326741a4f1e83f2da"
     },
     {
       "path": "resend.html",
@@ -201,8 +201,8 @@
     },
     {
       "path": "shared-site-config.js",
-      "size": 15119,
-      "sha256": "94120152636582a211c3368eb6882a1f9faab66370124df22f8b3f1e02c95f28"
+      "size": 15224,
+      "sha256": "5f9088243fe7a2e2e7614c06ab5974ba37c12cfddf0471c2d48c3bee4f815709"
     },
     {
       "path": "write-async-status.js",
@@ -218,6 +218,18 @@
       "sha256": "1b2483568ae10875ac8c64a13e47ad27f84047faef82c9fdcc7343e8e0bade1c"
     },
     {
+      "path": "form-session-read.js",
+      "source_commit": "55f19e880ae281da0d4679800e798e8828611292",
+      "source_sha256": "62c3465413a681ccb2855846f9dc772e1cf5c6cec1c383e6ce5962f4391fabd8",
+      "sha256": "62c3465413a681ccb2855846f9dc772e1cf5c6cec1c383e6ce5962f4391fabd8"
+    },
+    {
+      "path": "receipt.html",
+      "source_commit": "55f19e880ae281da0d4679800e798e8828611292",
+      "source_sha256": "0b92c512936219d5589dea232636adebfbd548a188c9a4d326741a4f1e83f2da",
+      "sha256": "0b92c512936219d5589dea232636adebfbd548a188c9a4d326741a4f1e83f2da"
+    },
+    {
       "path": "shared-cloud-call.js",
       "source_commit": "d13b422ab976b0d7aebd87c6e792a790c750cb8b",
       "source_sha256": "8ac3ab300222ac107df5128c4028b660856a0d7d90f97f564e9c2b0701bebcc2",
@@ -225,9 +237,9 @@
     },
     {
       "path": "shared-site-config.js",
-      "source_commit": "1ae4af56b81c7ae991600d63489ee298d728216b",
-      "source_sha256": "78be04dfdc55b237016a4cb9336416eed1266a0096be2679ed13390008f27ccf",
-      "sha256": "94120152636582a211c3368eb6882a1f9faab66370124df22f8b3f1e02c95f28"
+      "source_commit": "55f19e880ae281da0d4679800e798e8828611292",
+      "source_sha256": "03ca12ccba8bae174bba47a86b5a7a832a5046ac63bce1524955fc66420f775a",
+      "sha256": "5f9088243fe7a2e2e7614c06ab5974ba37c12cfddf0471c2d48c3bee4f815709"
     }
   ]
 }

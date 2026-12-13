@@ -142,7 +142,8 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
   'use strict';
   var modes = {
     site_2: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'},
-    site_3: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'}
+    site_3: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'},
+    site_4: {portal:'off', receipt_lookup:'shadow', cases:'off', reward:'off', company_dashboard:'off'}
   };
   var service = 'https://portal-shadow-mhfanijn6a-an.a.run.app';
   function mainCompanySlot(group) {
