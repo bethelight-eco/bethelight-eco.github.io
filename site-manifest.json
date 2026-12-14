@@ -66,13 +66,13 @@
     },
     {
       "path": "estimate.html",
-      "size": 274502,
-      "sha256": "7a962d5198363c31037ba2350195975d3c778136e1adc5cbe21c2b16c0469513"
+      "size": 287065,
+      "sha256": "9d35878d959408089c9d7f8f6c251703d0988f05e83997568bc35ea7144b6faa"
     },
     {
       "path": "expense.html",
-      "size": 68446,
-      "sha256": "564caee002dd5af5554ef3994b4bdfe61d994717840ac2d644977000d4859c53"
+      "size": 77710,
+      "sha256": "a93119e398ab73ffce535aecf87e30a4027e8522d64051cf72284d4abe3157a2"
     },
     {
       "path": "form-direct-read.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "reserve.html",
-      "size": 18147,
-      "sha256": "32f333004662e5c20a6a6ac6953956d769a3333a5a27ca9e8e97f5a2df0c70b9"
+      "size": 23293,
+      "sha256": "e19eb977f433fee2dfc9a8b2ec06414a63845eaaf27005d8814c0c3d372d5713"
     },
     {
       "path": "reward.html",
@@ -265,7 +265,7 @@
       "path": "estimate.html",
       "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
       "source_sha256": "9d35878d959408089c9d7f8f6c251703d0988f05e83997568bc35ea7144b6faa",
-      "sha256": "7a962d5198363c31037ba2350195975d3c778136e1adc5cbe21c2b16c0469513"
+      "sha256": "9d35878d959408089c9d7f8f6c251703d0988f05e83997568bc35ea7144b6faa"
     },
     {
       "path": "expense-photo.js",
@@ -277,7 +277,7 @@
       "path": "expense.html",
       "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
       "source_sha256": "a93119e398ab73ffce535aecf87e30a4027e8522d64051cf72284d4abe3157a2",
-      "sha256": "564caee002dd5af5554ef3994b4bdfe61d994717840ac2d644977000d4859c53"
+      "sha256": "a93119e398ab73ffce535aecf87e30a4027e8522d64051cf72284d4abe3157a2"
     },
     {
       "path": "form-read-wiring.js",
@@ -325,7 +325,7 @@
       "path": "reserve.html",
       "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
       "source_sha256": "e19eb977f433fee2dfc9a8b2ec06414a63845eaaf27005d8814c0c3d372d5713",
-      "sha256": "32f333004662e5c20a6a6ac6953956d769a3333a5a27ca9e8e97f5a2df0c70b9"
+      "sha256": "e19eb977f433fee2dfc9a8b2ec06414a63845eaaf27005d8814c0c3d372d5713"
     },
     {
       "path": "reward.html",
