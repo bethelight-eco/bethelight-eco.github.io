@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<script src="./shared-site-config.js"></script>
+<script src="./shared-site-config.js?v=20261213-company-f5-v1"></script>
+<script src="./main-screen-f5.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>報酬確認ポータル</title>
@@ -121,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:fixed}th
 }
 </style>
 <script src="./shared-gas-call.js?v=20260930-gap-v1"></script>
-<script src="./shared-screen-latency.js?v=20260930-gap-v1"></script>
+<script src="./shared-screen-latency.js?v=20261213-company-samples"></script>
 </head>
 <body>
 <div class="loading" id="loading"><div style="text-align:center"><div class="spinner" style="margin:0 auto"></div><div style="margin-top:12px;color:var(--text2);font-size:14px">データを読み込み中...</div></div></div>
@@ -206,11 +207,60 @@ function showScreen_(id) {
 // ================================================================
 // API通信
 // ================================================================
+var rewardComparisonFields_ = ['portalHidden','displayName','staffId','startDate','weeks','careerReward','referrees',
+  'referralReward','isAdmin','viewableMembers','viewStaffId','viewName','refName','refStaffId',
+  'preview_as','preview_viewers','read_source','snapshot_as_of'];
+
 async function callApi(payload){
+  var group=window.ECOPITA_SITE.group;
+  if (group==='main' || !['bootstrap','changeDate','viewReferree'].includes(payload.action)) return existingRewardApi_(payload);
+  var stamp=latest;
+  var query={action:payload.action};
+  ['startDate','targetStaffId','referreeStaffId'].forEach(function(key){if(payload[key])query[key]=payload[key];});
+  return window.ECOPITA_COMPANY_READ.load('reward',group,payload.sessionToken,query,
+    function(){return stamp===latest && token===payload.sessionToken;},function(){return existingRewardApi_(payload);});
+}
+async function existingRewardApi_(payload){
+  var actions=['bootstrap','changeDate','viewReferree'];
+  if (!actions.includes(payload.action) || window.ECOPITA_SITE.group!=='main' || !window.ECOPITA_MAIN_SCREEN_F5)
+    return callLegacyRewardApi_(payload);
+  var s=latest, uid=payload.sessionToken;
+  var input={action:payload.action,startDate:payload.startDate||null,previewAs:payload.previewAs||''};
+  if (payload.action==='changeDate') input.targetStaffId=payload.targetStaffId||'';
+  if (payload.action==='viewReferree') input.referreeStaffId=payload.referreeStaffId;
+  function accept(value) {
+    if (value?.ok!==true || !Array.isArray(value.weeks)) return false;
+    if (payload.action==='viewReferree')
+      return typeof value.refName==='string' && value.refStaffId===input.referreeStaffId;
+    if (typeof value.startDate!=='string' || !Array.isArray(value.referrees)) return false;
+    return payload.action==='bootstrap'
+      ? typeof value.displayName==='string' && /^\d{4}$/.test(value.staffId) && Array.isArray(value.viewableMembers)
+      : typeof value.viewName==='string' && /^\d{4}$/.test(value.viewStaffId) &&
+        (!input.targetStaffId || input.targetStaffId===value.viewStaffId);
+  }
+  return window.ECOPITA_MAIN_SCREEN_F5.load({operation:'reward',config:window.ECOPITA_MAIN_SCREEN_READS?.reward,token:uid,
+    payload:input,isCurrent:function(){return s===latest;},currentToken:function(){return token;},
+    comparisonFields:rewardComparisonFields_,acceptValue:accept,
+    legacy:function(){return callLegacyRewardApi_(payload);},
+    blocked:function(reason){
+      if (s===latest && token===uid) {
+        currentData=null;
+        ['summaryArea','weeksArea','tabBar'].forEach(function(id){document.getElementById(id).replaceChildren();});
+      }
+      return {ok:false,error:reason==='session_invalid'
+        ? 'セッションの有効期限が切れました。再ログインしてください。' : '権限がありません'};
+    }
+  });
+}
+
+async function callLegacyRewardApi_(payload){
   if (window.ECOPITA_SITE.group !== 'main') {
     if (['bootstrap','changeDate','viewReferree'].indexOf(payload.action) < 0) return {ok:false,error:'この操作は使いません'};
     var query = new URLSearchParams({mode:'group_reward',token:payload.sessionToken||'',siteGroup:window.ECOPITA_SITE.group,action:payload.action});
     ['startDate','targetStaffId','referreeStaffId'].forEach(function(k){if(payload[k])query.set(k,payload[k]);});
+    if (window.ECOPITA_SCREEN_LATENCY?.companySampleSite?.() && ['bootstrap','changeDate'].includes(payload.action)) {
+      query.set('browser_reward_sample', '1');
+    }
     var groupResp=await gasReadFetch(GROUP_REWARD_API_URL+'?'+query.toString(),{redirect:'follow'},{onStatus:gasReadStatusTarget('appErr')});
     try{var groupData=JSON.parse(await groupResp.text()); try { if(window.ECOPITA_SCREEN_LATENCY)window.ECOPITA_SCREEN_LATENCY.bindResponse(groupData,groupResp); } catch(ignored) {} return groupData}catch(e){throw new Error('サーバーからの応答が不正です。')}
   }
@@ -394,6 +444,7 @@ function showTotpErr_(id,msg){var el=document.getElementById(id);if(!el)return;e
 // 既存関数（変更なし）
 // ================================================================
 async function bootstrap(){
+  var companyMeter = window.ECOPITA_SCREEN_LATENCY?.companySampleSite?.() === true, meterToken = token, rendered = false;
   var screenTiming_ = window.ECOPITA_SCREEN_LATENCY ? window.ECOPITA_SCREEN_LATENCY.begin() : null;
   try {
   if(!token||busy)return;var s=++seq;latest=s;setBusy(true);document.getElementById('loading').classList.add('on');document.getElementById('appErr').textContent='';
@@ -411,14 +462,18 @@ async function bootstrap(){
     else{document.getElementById('lblUser').textContent=r.displayName+'（'+r.staffId+'）';}
     updatePreviewControls(r);
     buildTabs();renderOwn();
+    rendered = true;
   }catch(e){if(s!==latest)return;document.getElementById('loading').classList.remove('on');setBusy(false);handleErr(e.message)}
   } finally {
-    try { if (window.ECOPITA_SCREEN_LATENCY) window.ECOPITA_SCREEN_LATENCY.finish(screenTiming_, s === latest ? r : null, { url: GAS_API_URL, token: token }); } catch (ignored) {}
+    try { if (window.ECOPITA_SCREEN_LATENCY) window.ECOPITA_SCREEN_LATENCY.finish(screenTiming_, s === latest && (!companyMeter || rendered && meterToken === token) ? r : null, {
+      url:GAS_API_URL, token:token, expectedScenes:companyMeter ? ['bootstrap'] : null
+    }); } catch (ignored) {}
   }
 }
 
 async function reload(){
   if(currentData===null)return bootstrap();
+  var companyMeter = window.ECOPITA_SCREEN_LATENCY?.companySampleSite?.() === true, meterToken = token, rendered = false;
   var screenTiming_ = window.ECOPITA_SCREEN_LATENCY ? window.ECOPITA_SCREEN_LATENCY.begin() : null;
   try {
   if(!token||busy)return;var s=++seq;latest=s;setBusy(true);document.getElementById('loading').classList.add('on');document.getElementById('appErr').textContent='';
@@ -435,9 +490,12 @@ async function reload(){
     updatePreviewControls(r);
     document.getElementById('startDate').value=r.startDate;updateDateRange(r.startDate);
     if(activeTab==='own')renderOwn();
+    rendered = true;
   }catch(e){if(s!==latest)return;document.getElementById('loading').classList.remove('on');setBusy(false);handleErr(e.message)}
   } finally {
-    try { if (window.ECOPITA_SCREEN_LATENCY) window.ECOPITA_SCREEN_LATENCY.finish(screenTiming_, s === latest ? r : null, { url: GAS_API_URL, token: token }); } catch (ignored) {}
+    try { if (window.ECOPITA_SCREEN_LATENCY) window.ECOPITA_SCREEN_LATENCY.finish(screenTiming_, s === latest && (!companyMeter || rendered && meterToken === token) ? r : null, {
+      url:GAS_API_URL, token:token, expectedScenes:companyMeter ? ['changeDate'] : null
+    }); } catch (ignored) {}
   }
 }
 

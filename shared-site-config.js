@@ -1,9 +1,11 @@
 window.ECOPITA_SITE = {"group":"btl","baseUrl":"https://bethelight-eco.github.io"};
 if (window.ECOPITA_SITE.group === 'main') window.ECOPITA_DOCUMENT_COMMAND = {enabled:true,siteSlot:'main',groupId:'main'};
 if (window.ECOPITA_SITE.group === 'main') window.ECOPITA_LATENCY_CLOUD_URL = 'https://portal-shadow-mhfanijn6a-an.a.run.app/v1/latency-browser';
-if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_ORDER_COMMAND = {enabled:true, mode:'shadow', baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app'};
+if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_ORDER_COMMAND = {enabled:true, mode:'primary', baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app'};
+if (window.ECOPITA_SITE?.group === 'main') window.CONSENT_PHOTO_STAGE_BASE_URL = 'https://db-read-68jgmyu8.an.gateway.dev';
+if (window.ECOPITA_SITE?.group === 'main') window.CONSENT_PHOTO_CLOUD_STAGE = true;
 if (window.ECOPITA_SITE && window.ECOPITA_SITE.group === 'main') window.ECOPITA_FORM_READ_SITE = {baseUrl:'https://portal-shadow-mhfanijn6a-an.a.run.app',siteSlot:'main',timeoutMs:5000,enabled:{quote_lookup:true,reserve_lookup:true,receipt_lookup:false,lookup:true,duplicate_guard_lookup:true,staff_lookup:true}};
-if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_S4_SCREENS = {reserve:'gas', expense:'cloud', estimate:'cloud', pilotStaff:[], gasFallback:{reserve:true, expense:false, estimate:true}};
+if (window.ECOPITA_SITE?.group === 'main') window.ECOPITA_S4_SCREENS = {reserve:'cloud', expense:'cloud', estimate:'cloud', pilotStaff:[], gasFallback:{reserve:true, expense:false, estimate:true}};
 
 // Site identity is a display hint; the server independently authorizes every group read.
 (function(root) {
@@ -141,36 +143,25 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
 (function(root) {
   'use strict';
   var modes = {
+    main_switch: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'shadow'},
     site_2: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'},
     site_3: {portal:'off', receipt_lookup:'off', cases:'off', reward:'off', company_dashboard:'off'},
     site_4: {portal:'off', receipt_lookup:'shadow', cases:'off', reward:'off', company_dashboard:'off'}
   };
   var service = 'https://portal-shadow-mhfanijn6a-an.a.run.app';
-  function mainCompanySlot(group) {
-    var groups = root.ECOPITA_COMPANY_READ_SLOTS;
-    if (typeof group !== 'string' || !groups || Object.getPrototypeOf(groups) !== Object.prototype) return null;
-    var entries = Object.entries(groups), used = new Set();
-    for (var [id, candidate] of entries) {
-      if (!/^[a-z][a-z0-9_]{0,31}$/.test(id) || id === 'main' || typeof candidate !== 'string' ||
-          !/^site_[2-8]$/.test(candidate) || used.has(candidate)) return null;
-      used.add(candidate);
-    }
-    if (!Object.hasOwn(groups, group)) return null;
-    var target = groups[group];
-    return Object.hasOwn(modes, target) ? target : null;
-  }
   function slot(group) {
     var site = root.ECOPITA_SITE, config = root.ECOPITA_FORM_READ_SITE;
     if (!site || !config || config.baseUrl !== service || site.baseUrl !== root.location.origin) return null;
     if (site.group === 'main') {
       return root.location.origin === 'https://hg-eco.github.io' && config.siteSlot === 'main'
-        ? mainCompanySlot(group) : null;
+        ? (typeof group === 'string' && group !== 'main' && /^[a-z][a-z0-9_-]{0,31}$/.test(group) ? 'main_switch' : null) : null;
     }
     if (group && group !== site.group) return null;
     return Object.hasOwn(modes, config.siteSlot) && config.groupId === site.group ? config.siteSlot : null;
   }
   function mode(op, group) {
     var target = slot(group);
+    if (target === 'main_switch' && op === 'company_dashboard') return 'off';
     return target && Object.hasOwn(modes[target], op) ? modes[target][op] : 'off';
   }
   function liveToken(token) {
@@ -202,7 +193,7 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
     async function read() {
       var headers = {'Content-Type':'application/json','X-Read-Contract':'f5-fake-v1',
         'X-Request-ID':root.crypto.randomUUID(), Authorization:'Bearer '+token};
-      if (root.ECOPITA_SITE.group === 'main') headers['X-Company-Site'] = target;
+      if (root.ECOPITA_SITE.group === 'main') headers['X-Company-Group'] = group;
       return root.fetch(service+'/interface/f5/company/read/'+op, {
         method:'POST',headers:headers,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
         cache:'no-store',signal:AbortSignal.timeout(10000),body:JSON.stringify({operation:op,payload:payload})
@@ -210,7 +201,116 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
     }
     if (flag === 'shadow') {
       var baseline = existing();
-      Promise.resolve().then(function() { if (active()) return read(); }).catch(function(){});
+      if (op === 'reward' && root.ECOPITA_SITE.group !== 'main' &&
+          ['bootstrap','changeDate','viewReferree'].includes(payload.action)) {
+        var rewardAction = payload.action;
+        var rewardFields = ['ok','groupReward','readOnly','groupId','groupAdmin','isAdmin','royaltyLabel',
+          'groupRoyaltyLabel','referrerLabel','referreeLabel','referralSheetName','staffId','displayName',
+          'viewStaffId','refName','startDate','viewableMembers','weeks','referrees','referralReward','rateIssues','rateWarnings'];
+        function rewardCanonical(value) {
+          if (Array.isArray(value)) return value.map(rewardCanonical);
+          if (value && typeof value === 'object') return Object.fromEntries(
+            Object.keys(value).sort().map(key => [key,rewardCanonical(value[key])]));
+          return value;
+        }
+        function rewardSnapshot(value) {
+          if (value?.ok === true) return rewardFields.map(key => JSON.stringify(rewardCanonical(value[key])));
+          if (value?.ok !== false || value.retryable === true) return null;
+          var code = value.reason || value.error;
+          return ['group_site_forbidden','permission_denied','session_revoked','session_expired','auth_version_changed',
+            'TARGET_ACCESS_REVOKED','セッション無効。再ログインしてください','ログインが必要です',
+            'セッション期限切れ。再ログインしてください','権限が変更されました。再ログインしてください',
+            '再ログインしてください'].includes(code) ? 'denied' : null;
+        }
+        var rewardLegacy;
+        try {
+          rewardLegacy = baseline && typeof baseline.then === 'function'
+            ? baseline.then(rewardSnapshot).catch(function() { return null; }) : rewardSnapshot(baseline);
+        } catch (_) { rewardLegacy = null; }
+        Promise.resolve().then(async function() {
+          if (!active()) return;
+          var response = await read();
+          if (response.status !== 200) return;
+          var cloud = await response.json();
+          if (cloud?.contract !== 'f5-fake-v1' || cloud.state !== 'ready' || cloud.mode !== 'shadow' ||
+              typeof cloud.value?.f5_compare_id !== 'string' || !valid(op,payload,cloud.value,group)) return;
+          var legacy = await rewardLegacy;
+          if (!legacy || !active()) return;
+          var binding = {action:rewardAction,comparison_id:cloud.value.f5_compare_id};
+          if (legacy === 'denied') binding.outcome = 'gas_denied';
+          else binding.differences = rewardFields.filter((key,index) =>
+            legacy[index] !== JSON.stringify(rewardCanonical(cloud.value[key])));
+          await root.fetch(service+'/interface/f5/company/read/reward/compare', {
+            method:'POST',headers:{'Content-Type':'application/json','X-Read-Contract':'f5-fake-v1',
+              'X-Request-ID':root.crypto.randomUUID(),Authorization:'Bearer '+token},
+            mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+            cache:'no-store',signal:AbortSignal.timeout(5000),body:JSON.stringify({operation:op,payload:binding})
+          });
+        }).catch(function() {});
+        return baseline;
+      }
+      var common = ['ok','is_admin','selectedStaffId','viewableMembers','rows','groupId','groupAdmin',
+        'groupViewAll','royaltyLabel','groupRoyaltyLabel','preview_as','preview_viewers','groupRewardHidden'];
+      var fields = op === 'portal' ? common.concat(['staff_name','summary','global_summary','payment_summary','groups']) :
+        op === 'cases' ? common : null;
+      if (!fields || root.ECOPITA_SITE.group === 'main') {
+        Promise.resolve().then(function() { if (active()) return read(); }).catch(function(){});
+        return baseline;
+      }
+      function canonical(value) {
+        if (Array.isArray(value)) return value.map(canonical);
+        if (value && typeof value === 'object') return Object.fromEntries(
+          Object.keys(value).sort().map(key => [key,canonical(value[key])]));
+        return value;
+      }
+      function snapshot(value) {
+        if (value?.ok === true) return fields.map(key => JSON.stringify(canonical(value[key])));
+        if (value?.ok !== false || value.retryable === true) return null;
+        // Only explicit GAS access refusals; an unavailable or unknown result cannot testify to denial.
+        if (value.reason) {
+          return ['group_site_forbidden','permission_denied','session_revoked','session_expired','auth_version_changed']
+            .includes(value.reason) ? 'denied' : null;
+        }
+        return ['TARGET_ACCESS_REVOKED','セッション無効。再ログインしてください','セッション期限切れ。再ログインしてください',
+          '権限が変更されました。再ログインしてください','再ログインしてください'].includes(value.error) ? 'denied' : null;
+      }
+      // Capture before returning the original GAS answer to the renderer.
+      var gasSnapshot;
+      try {
+        gasSnapshot = baseline && typeof baseline.then === 'function'
+          ? baseline.then(snapshot).catch(function(){ return null; }) : snapshot(baseline);
+      } catch (_) { gasSnapshot = null; }
+      Promise.resolve().then(async function() {
+        if (!active()) return;
+        var response = await read();
+        var status = response.status;
+        if (![200,400,401,403].includes(status)) return;
+        // Consume the Cloud response within its fetch deadline even when GAS takes longer.
+        var cloud = status === 200 ? await response.json() : null;
+        var legacy = await gasSnapshot;
+        if (!legacy || !active()) return;
+        var comparison;
+        if (status === 200) {
+          if (cloud?.contract !== 'f5-fake-v1' || cloud.state !== 'ready' || cloud.mode !== 'shadow' ||
+              typeof cloud.comparison_id !== 'string' || !valid(op,payload,cloud.value,group)) return;
+          if (legacy === 'denied') {
+            comparison = {outcome:'gas_denied',comparison_id:cloud.comparison_id};
+          } else {
+            var differences = fields.filter((key, index) =>
+              legacy[index] !== JSON.stringify(canonical(cloud.value[key])));
+            comparison = {differences:differences,comparison_id:cloud.comparison_id};
+          }
+        } else {
+          if (legacy === 'denied') return;
+          comparison = {outcome:status === 400 ? 'cloud_invalid' : 'cloud_denied'};
+        }
+        await root.fetch(service+'/interface/f5/company/read/'+op+'/compare', {
+          method:'POST',headers:{'Content-Type':'application/json','X-Read-Contract':'f5-fake-v1',
+            'X-Request-ID':root.crypto.randomUUID(),Authorization:'Bearer '+token},
+          mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',
+          signal:AbortSignal.timeout(5000),body:JSON.stringify({operation:op,payload:comparison})
+        });
+      }).catch(function(){});
       return baseline;
     }
     async function fallback() {
@@ -241,6 +341,10 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
         ? body.value : denied();
     })();
   }
+  // Selected dashboards own the switched Cloud read; their legacy callback must only call GAS.
+  root.ECOPITA_COMPANY_DASHBOARD_SWITCH_MODE = function(group) {
+    return slot(group) === 'main_switch' ? modes.main_switch.company_dashboard : 'off';
+  };
   root.ECOPITA_COMPANY_READ = Object.freeze({mode:mode,load:load});
 })(window);
 
