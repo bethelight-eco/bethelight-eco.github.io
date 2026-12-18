@@ -1424,7 +1424,33 @@ function applyConsentPhotoPolicy_(response) {
   requireConsentPhoto_();
 }
 function compressConsentPhoto_(file) { return window.ECOPITA_CONSENT_PHOTO.compress(file); }
+// Only the btl order page owns these defaults. Enabling the reviewed site entry
+// turns on order and its photo stage together, never on a different origin.
+function btlOrderSite_() {
+  var read = window.ECOPITA_FORM_READ_SITE;
+  return window.location.origin === 'https://bethelight-eco.github.io' &&
+    window.ECOPITA_SITE?.group === 'btl' && read?.siteSlot === 'site_4' &&
+    read.groupId === 'btl' && read.baseUrl === 'https://portal-shadow-mhfanijn6a-an.a.run.app';
+}
+if (btlOrderSite_()) {
+  window.ECOPITA_ORDER_COMMAND = window.ECOPITA_ORDER_COMMAND || {
+    enabled:false, mode:'primary', siteSlot:'site_4', groupId:'btl', baseUrl:window.ECOPITA_FORM_READ_SITE.baseUrl
+  };
+  window.CONSENT_PHOTO_STAGE_BASE_URL = 'https://db-read-68jgmyu8.an.gateway.dev';
+  window.CONSENT_PHOTO_CLOUD_STAGE = window.ECOPITA_ORDER_COMMAND.enabled === true &&
+    window.ECOPITA_ORDER_COMMAND.mode === 'primary';
+}
+function btlMemberOrder_(caseId) {
+  var cfg=window.ECOPITA_ORDER_COMMAND, session=window.ECOPITA_SESSION;
+  return btlOrderSite_() && cfg?.enabled === true && cfg.siteSlot === 'site_4' && cfg.groupId === 'btl' &&
+    cfg.baseUrl === window.ECOPITA_FORM_READ_SITE.baseUrl && ['primary','shadow'].includes(cfg.mode) &&
+    session?.role === 'member' && session.groupId === 'btl' && !session.admin_group_ids?.length &&
+    typeof session.token === 'string' && !!session.token &&
+    /^(?:HM-|YA-C|CP-|HC-|EC-)[A-Za-z0-9-]{1,95}$/.test(caseId || '') && !/^(?:CP|EC|HC)-0+$/.test(caseId);
+}
 function consentPhotoStageUrl_() {
+  if (!btlMemberOrder_(buildIndexCaseId()) ||
+      window.CONSENT_PHOTO_STAGE_BASE_URL !== 'https://db-read-68jgmyu8.an.gateway.dev') return null;
   if (window.CONSENT_PHOTO_CLOUD_STAGE !== true || !window.CONSENT_PHOTO_STAGE_BASE_URL) return null;
   try {
     var base = new URL(window.CONSENT_PHOTO_STAGE_BASE_URL);
@@ -2488,7 +2514,26 @@ async function doSubmit() {
     agree_privacy: true,
     signature: document.getElementById('c_signature').value
   };
-  const orderPhoto_ = consentAttachOrder_(payload);
+  let orderPhoto_ = consentAttachOrder_(payload);
+  // Photo selection can precede case entry. Wait for a verified normal case
+  // before staging. Never submit on behalf of a later session or selection.
+  if (!orderPhoto_ && consentPhotoState_.photo && btlMemberOrder_(payload.case_id) &&
+      window.ECOPITA_ORDER_COMMAND.mode === 'primary' && consentPhotoStageUrl_()) {
+    const user = window.ECOPITA_SESSION, token = user.token, photo = consentPhotoState_.photo;
+    const url = consentPhotoStageUrl_();
+    const current = () => window.ECOPITA_SESSION === user && user.token === token &&
+      consentPhotoState_.photo === photo && buildIndexCaseId() === payload.case_id && consentPhotoStageUrl_() === url;
+    const staged = await window.ECOPITA_CONSENT_PHOTO.stage(url, token, photo, current);
+    if (!current() || staged?.message) {
+      btn.disabled = false; btn.textContent = '上記に同意して送信';
+      alert(current() ? staged.message : '担当者・案件・写真を再確認してください');
+      return;
+    }
+    if (staged?.photo_id && staged.photo_nonce) {
+      consentPhotoState_.staged = {url:url,token:token,result:staged};
+      orderPhoto_ = staged;
+    }
+  }
   contractId = payload.contract_id;
   const landingBaseline = orderLandingBaseline_(payload.case_id);
   var cloudOrderResult_, observeOrderAfterGas_;
@@ -2501,7 +2546,9 @@ async function doSubmit() {
     (!window.ECOPITA_FORM_READ_SITE?.siteSlot || orderCommand_.siteSlot === window.ECOPITA_FORM_READ_SITE.siteSlot) &&
     orderCommand_.groupId === orderGroup_ &&
     orderSession_?.groupId === orderGroup_ && ['shadow','primary'].includes(orderCommand_.mode);
-  if ((orderGroup_ === 'main' || companyOrder_) && orderCommand_ && orderCommand_.enabled === true && orderCommand_.mode !== 'off' &&
+  // btl is opt-in. All unqualified submissions keep the synchronous order path.
+  var btlOrder_ = companyOrder_ && btlMemberOrder_(payload.case_id) && (orderShadow_ || !!orderPhoto_);
+  if (btlOrder_ && orderCommand_ && orderCommand_.enabled === true && orderCommand_.mode !== 'off' &&
       orderSession_ && orderSession_.role === 'member' && typeof orderSession_.token === 'string' && orderSession_.token &&
       !/^RM-/.test(payload.case_id || '') && typeof payload.contract_id === 'string' &&
       payload.contract_id.length === 18 && /^AC-[0-9]{6}-[0-9]{4}-[0-9A-Z]{3}$/.test(payload.contract_id)) {

@@ -435,3 +435,6 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
   } catch (e) {}
 })(window);
 window.ECOPITA_FORM_READ_SITE = JSON.parse("{\"enabled\":{\"quote_lookup\":true},\"siteSlot\":\"site_4\",\"groupId\":\"btl\",\"baseUrl\":\"https://portal-shadow-mhfanijn6a-an.a.run.app\",\"timeoutMs\":5000}");
+window.ECOPITA_ORDER_COMMAND = JSON.parse("{\"enabled\":true,\"mode\":\"primary\",\"siteSlot\":\"site_4\",\"groupId\":\"btl\",\"baseUrl\":\"https://portal-shadow-mhfanijn6a-an.a.run.app\"}");
+window.CONSENT_PHOTO_STAGE_BASE_URL = JSON.parse("\"https://db-read-68jgmyu8.an.gateway.dev\"");
+window.CONSENT_PHOTO_CLOUD_STAGE = JSON.parse("true");
