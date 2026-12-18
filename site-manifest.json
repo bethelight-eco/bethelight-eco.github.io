@@ -26,8 +26,8 @@
     },
     {
       "path": "cases.html",
-      "size": 32770,
-      "sha256": "6a166b0efea87e82902d3ff0ddff4b5a05f599da6abe78bc97148ac77b0515f9"
+      "size": 32897,
+      "sha256": "0de09de2d37a8a22e698498b541514311e4b88272a2877e21852597be7142665"
     },
     {
       "path": "company_dashboard.html",
@@ -111,13 +111,13 @@
     },
     {
       "path": "login.html",
-      "size": 30046,
-      "sha256": "3e526fd84624ba9dddbdb56852a5c2d8f8c817d61e221df845b8d1d82b627e62"
+      "size": 30749,
+      "sha256": "e69844e134f6a5bd6ddc720b0398eaacdcd1f08c54c1064860370e4c4317d99c"
     },
     {
       "path": "portal.html",
-      "size": 64284,
-      "sha256": "4a8be4817838cf5faf66a61f28dbdcd2d28ee7d2e337ddeaa276932bab9a5d5c"
+      "size": 64901,
+      "sha256": "856cb87dc12a18a199572d418ebdcc9a982b29c9b7270e5bad7f63c4f895b827"
     },
     {
       "path": "privacy.html",
@@ -146,13 +146,13 @@
     },
     {
       "path": "reward.html",
-      "size": 56897,
-      "sha256": "7b6bd59c23727848572779366a70b59fd27bfcc45906806d5088ad7b39b78117"
+      "size": 56997,
+      "sha256": "be48cf17418fbc3b22e0928d51e2bfbea3d895aa518f7b871984702f62ca010c"
     },
     {
       "path": "shared-auth.js",
-      "size": 11128,
-      "sha256": "baf6034f4716d042e3ff499da48ffb4548565bd0d0a79fab186833247b924c2a"
+      "size": 11359,
+      "sha256": "eba28cfe6e2c559ccfbd95c4ef3099f1f2a10645058fa145b3d3192e9e15dc67"
     },
     {
       "path": "shared-cloud-call.js",
@@ -201,8 +201,8 @@
     },
     {
       "path": "shared-site-config.js",
-      "size": 22232,
-      "sha256": "ee3813b79d851148feb8d54d6b0580293c9645ea8536dce767356bd370277e14"
+      "size": 26093,
+      "sha256": "29adb81b598da77b98eb993dfb793f25ba274b89e52cdef727c3a6fbc6a7f81e"
     },
     {
       "path": "write-async-status.js",
@@ -244,9 +244,9 @@
     },
     {
       "path": "cases.html",
-      "source_commit": "4d9b82fd3924965f572ffabc7349a065935080bb",
-      "source_sha256": "6a166b0efea87e82902d3ff0ddff4b5a05f599da6abe78bc97148ac77b0515f9",
-      "sha256": "6a166b0efea87e82902d3ff0ddff4b5a05f599da6abe78bc97148ac77b0515f9"
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "4e17d0524a7e6aaddd3008a06b4b06781500c7810299d212c30b1888eff4eb61",
+      "sha256": "0de09de2d37a8a22e698498b541514311e4b88272a2877e21852597be7142665"
     },
     {
       "path": "company_dashboard.html",
@@ -327,6 +327,12 @@
       "sha256": "0aa26eeae2978af83d56428db4da6238ea7c45d28a2c9ed439702f7fd8753c99"
     },
     {
+      "path": "login.html",
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "5389e8cf3b6eccf028b977d1ce33d1144ea7838de3e9ac21263fb1fa790160d2",
+      "sha256": "e69844e134f6a5bd6ddc720b0398eaacdcd1f08c54c1064860370e4c4317d99c"
+    },
+    {
       "path": "main-screen-f5.js",
       "source_commit": "4d9b82fd3924965f572ffabc7349a065935080bb",
       "source_sha256": "2befc9019037ff63d7bf4d4a27f9738e86e5628576f6ee316aeb0af598a3da7e",
@@ -334,9 +340,9 @@
     },
     {
       "path": "portal.html",
-      "source_commit": "4d9b82fd3924965f572ffabc7349a065935080bb",
-      "source_sha256": "4a8be4817838cf5faf66a61f28dbdcd2d28ee7d2e337ddeaa276932bab9a5d5c",
-      "sha256": "4a8be4817838cf5faf66a61f28dbdcd2d28ee7d2e337ddeaa276932bab9a5d5c"
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "26f77229ebb99816b4a46bca7241549ded8b33a0d993f25b72e5479950589cc8",
+      "sha256": "856cb87dc12a18a199572d418ebdcc9a982b29c9b7270e5bad7f63c4f895b827"
     },
     {
       "path": "quote.html",
@@ -358,15 +364,21 @@
     },
     {
       "path": "reward.html",
-      "source_commit": "4d9b82fd3924965f572ffabc7349a065935080bb",
-      "source_sha256": "7b6bd59c23727848572779366a70b59fd27bfcc45906806d5088ad7b39b78117",
-      "sha256": "7b6bd59c23727848572779366a70b59fd27bfcc45906806d5088ad7b39b78117"
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "be48cf17418fbc3b22e0928d51e2bfbea3d895aa518f7b871984702f62ca010c",
+      "sha256": "be48cf17418fbc3b22e0928d51e2bfbea3d895aa518f7b871984702f62ca010c"
     },
     {
       "path": "s4-screen-command.js",
       "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
       "source_sha256": "ea81c5635ccd86442c03043a604f0dcde081e5983d3b53d5cdd63baab7012bca",
       "sha256": "ea81c5635ccd86442c03043a604f0dcde081e5983d3b53d5cdd63baab7012bca"
+    },
+    {
+      "path": "shared-auth.js",
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "eba28cfe6e2c559ccfbd95c4ef3099f1f2a10645058fa145b3d3192e9e15dc67",
+      "sha256": "eba28cfe6e2c559ccfbd95c4ef3099f1f2a10645058fa145b3d3192e9e15dc67"
     },
     {
       "path": "shared-cloud-call.js",
@@ -394,9 +406,9 @@
     },
     {
       "path": "shared-site-config.js",
-      "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
-      "source_sha256": "03ca12ccba8bae174bba47a86b5a7a832a5046ac63bce1524955fc66420f775a",
-      "sha256": "ee3813b79d851148feb8d54d6b0580293c9645ea8536dce767356bd370277e14"
+      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_sha256": "351c340e154aa7a6443072d05bfeeb814c2c4555a43d111ece45760105cae510",
+      "sha256": "29adb81b598da77b98eb993dfb793f25ba274b89e52cdef727c3a6fbc6a7f81e"
     }
   ]
 }
