@@ -111,8 +111,8 @@
     },
     {
       "path": "login.html",
-      "size": 30749,
-      "sha256": "e69844e134f6a5bd6ddc720b0398eaacdcd1f08c54c1064860370e4c4317d99c"
+      "size": 35246,
+      "sha256": "a394d5a0374b3a9366aa69b8fded4992e9cb8cf5b73aa98917da3da7eadeeadc"
     },
     {
       "path": "portal.html",
@@ -186,8 +186,8 @@
     },
     {
       "path": "shared-nav.js",
-      "size": 19326,
-      "sha256": "a53dfb1d4b2106e2d65b1b113fc847cd040651f3c234856a3d8afb520e2dc1d9"
+      "size": 24436,
+      "sha256": "d1f07bb8e42ad7cf782b03d229254f364ce824fc5cf28662c9bfc04206ef79aa"
     },
     {
       "path": "shared-portal-company.js",
@@ -328,9 +328,9 @@
     },
     {
       "path": "login.html",
-      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
+      "source_commit": "dca1dab226f4213ae50e0baf591800ba79626555",
       "source_sha256": "5389e8cf3b6eccf028b977d1ce33d1144ea7838de3e9ac21263fb1fa790160d2",
-      "sha256": "e69844e134f6a5bd6ddc720b0398eaacdcd1f08c54c1064860370e4c4317d99c"
+      "sha256": "a394d5a0374b3a9366aa69b8fded4992e9cb8cf5b73aa98917da3da7eadeeadc"
     },
     {
       "path": "main-screen-f5.js",
@@ -394,9 +394,9 @@
     },
     {
       "path": "shared-nav.js",
-      "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
-      "source_sha256": "a53dfb1d4b2106e2d65b1b113fc847cd040651f3c234856a3d8afb520e2dc1d9",
-      "sha256": "a53dfb1d4b2106e2d65b1b113fc847cd040651f3c234856a3d8afb520e2dc1d9"
+      "source_commit": "dca1dab226f4213ae50e0baf591800ba79626555",
+      "source_sha256": "d1f07bb8e42ad7cf782b03d229254f364ce824fc5cf28662c9bfc04206ef79aa",
+      "sha256": "d1f07bb8e42ad7cf782b03d229254f364ce824fc5cf28662c9bfc04206ef79aa"
     },
     {
       "path": "shared-screen-latency.js",
