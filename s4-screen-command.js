@@ -31,7 +31,7 @@
     return false;
   }
 
-  function create({ baseUrl, getSession, storage, fetch, crypto, locks, expenseGroup = 'main', timeoutMs = 10_000 }) {
+  function create({ baseUrl, chooseRecentReport, getSession, storage, fetch, crypto, locks, expenseGroup = 'main', timeoutMs = 10_000 }) {
     const base = new URL(baseUrl);
     if (base.protocol !== 'https:' || base.username || base.password || base.origin + '/' !== base.href) throw Error('configuration');
     const running = new Set();
@@ -39,7 +39,7 @@
       const session = getSession();
       const group=operation==='expense' && typeof expenseGroup==='string' && expenseGroup!=='main' && /^[a-z][a-z0-9_]{0,31}$/.test(expenseGroup) ? expenseGroup : 'main';
       if (!resumable.has(operation) || session?.groupId !== group || !/^\d{4}$/.test(String(session.staffId)) || !session.token) return null;
-      return { actor: String(session.staffId), token: session.token, key: recordKey(group==='main' ? session.staffId : group+':'+session.staffId, operation) };
+      return { actor: String(session.staffId), token: session.token, group, key: recordKey(group==='main' ? session.staffId : group+':'+session.staffId, operation) };
     };
     const current = (operation, session) => {
       const actual = scope(operation);
@@ -50,7 +50,7 @@
       if (raw === null) return null;
       const entry = JSON.parse(raw);
       if (!entry || !uuid.test(entry.operationId) || !uuid.test(entry.clientRequestId) || !/^[0-9a-f]{64}$/.test(entry.digest) ||
-          !['pending','accepted','legacy_started','duplicate_warning',...halted].includes(entry.phase)) throw Error('command_record');
+          !['pending','accepted','recent_cancelled','legacy_started','duplicate_warning',...halted].includes(entry.phase)) throw Error('command_record');
       return entry;
     };
     const save = (key, entry) => storage.setItem(key, JSON.stringify(entry));
@@ -110,6 +110,45 @@
         return await Promise.race([result, timeout]);
       } catch { return null; }
       finally { clearTimeout(timer); }
+    }
+
+    // Called inside the same submission lock. No confirmation is stored or replayed by status reads.
+    async function recentReport(session, entry, source, data) {
+      const recent=data?.recent;
+      if (!session.group || session.group==='main' || entry.phase!=='pending' ||
+          typeof chooseRecentReport!=='function' || data?.operationId!==entry.operationId ||
+          Object.keys(data).sort().join(',')!=='contract,ok,operationId,reason,recent,window_minutes' ||
+          data.ok!==false || data.reason!=='recent_report_exists' ||
+          !Number.isFinite(data.window_minutes) || data.window_minutes<=0 ||
+          !recent || Object.keys(recent).sort().join(',')!=='amount,date,payment_method,status' ||
+          !Number.isFinite(recent.amount) || recent.amount<=0 ||
+          typeof recent.date!=='string' || !Number.isFinite(Date.parse(recent.date)) ||
+          new Date(recent.date).toISOString()!==recent.date ||
+          ![recent.status,recent.payment_method].every(v=>typeof v==='string' && !/[\x00-\x1F\x7F]/.test(v)) ||
+          source?.reportSource?.report_submission_token!==entry.clientRequestId ||
+          Object.keys(source).join(',')!=='reportSource' || session.hash!==entry.digest) return blocked;
+      const snapshot=JSON.stringify(source);
+      const live=()=>current('report',session) && storage.getItem(session.key)===JSON.stringify(entry) &&
+        JSON.stringify(source)===snapshot;
+      if (await digest(source)!==entry.wireDigest || !live()) return blocked;
+      const choice=await chooseRecentReport(recent,data.window_minutes,snapshot);
+      if (!live()) return blocked;
+      if (choice==='cancel') {
+        const report=source.reportSource;
+        const recentBinding=await digest([report.case_id,report.report_submission_at]);
+        if (!live()) return blocked;
+        save(session.key,{operationId:entry.operationId,clientRequestId:entry.clientRequestId,
+          digest:entry.digest,wireDigest:entry.wireDigest,phase:'recent_cancelled',recentBinding});
+        return {state:'recent_cancelled'};
+      }
+      if (choice!=='continue') return blocked;
+      const next={...entry,postedAt:Date.now(),legacyPostRetry:false};
+      save(session.key,next);
+      const answer=await request(session.token,'report',{operationId:entry.operationId,
+        clientRequestId:entry.clientRequestId,payload:{...source,confirm_new_report:true}});
+      if (!current('report',session)) return relogin;
+      if (storage.getItem(session.key)!==JSON.stringify(next) || answer?.status===428) return blocked;
+      return interpret('report',session,next,answer);
     }
 
     function interpret(operation, session, entry, reply, readOnly = false) {
@@ -204,6 +243,33 @@
     }
 
     async function status(operation, session, entry, reportExit) {
+      if (operation==='report' && entry.phase==='recent_cancelled') {
+        // A 428 left a Cloud route claim but no saved report. Never repost on a poll.
+        if (!reportExit?.retryCancelled) return {state:'recent_cancelled'};
+        const source=reportExit.source, report=source?.reportSource;
+        if (!session.group || session.group==='main' || !report ||
+            Object.keys(source).join(',')!=='reportSource' || Object.hasOwn(report,'confirm_new_report') ||
+            report.report_submission_token!==entry.clientRequestId ||
+            report.case_id!==report.report_submission_case_id || typeof report.case_id!=='string' ||
+            !/^\d{14}$/.test(report.report_submission_at ?? '')) return blocked;
+        const snapshot=JSON.stringify(source);
+        const binding=await digest([report.case_id,report.report_submission_at]);
+        const wireDigest=await digest(source);
+        if (binding!==entry.recentBinding || !current('report',session) ||
+            storage.getItem(session.key)!==JSON.stringify(entry) || snapshot!==JSON.stringify(source) ||
+            !reportExit.retryCancelled()) return blocked;
+        // A draft edit changes both digests. Keep the original storage key and claim IDs.
+        const next={operationId:entry.operationId,clientRequestId:entry.clientRequestId,
+          digest:session.hash,wireDigest,phase:'pending',postedAt:Date.now()};
+        if (report.report_attachment) next.reportHasAttachment=true;
+        save(session.key,next);
+        const answer=await request(session.token,'report',{operationId:next.operationId,
+          clientRequestId:next.clientRequestId,payload:source});
+        if (!current('report',session)) return relogin;
+        if (storage.getItem(session.key)!==JSON.stringify(next)) return blocked;
+        if (answer?.status===428) return recentReport(session,next,source,answer.data);
+        return interpret('report',session,next,answer);
+      }
       if(operation==='expense'&&entry.phase==='duplicate_warning'){
         return {state:'duplicate_warning',confirmationRef:entry.confirmationRef};
       }
@@ -238,6 +304,8 @@
         const answer=await request(session.token,operation,{operationId:next.operationId,clientRequestId:next.clientRequestId,payload:source});
         if (!current(operation,session)) return relogin;
         if (allowsLegacyPost(answer,next)) return dispatchReportLegacy(session,next,reportExit.legacy,true);
+        if (operation==='report' && session.group!=='main' && answer?.status===428)
+          return recentReport(session,next,source,answer.data);
         return interpret(operation,session,next,answer);
       }
       return interpret(operation, session, entry, reply, true);
@@ -270,12 +338,14 @@
           if (clientRequestId !== undefined && !uuid.test(clientRequestId)) return blocked;
           if (operation === 'report' && !entry) {
             const prior=reportRecord(session,clientRequestId);
-            if (prior) return prior.entry.phase==='legacy_started' ? blocked : status(operation,prior.session,prior.entry);
+            if (prior) return prior.entry.phase==='legacy_started' ? blocked : status(operation,prior.session,prior.entry,
+              prior.entry.phase==='recent_cancelled'?{source:payload,retryCancelled:()=>true}:undefined);
           }
           const firstAttempt = !entry;
           if (entry && (entry.digest !== hash || entry.phase === 'legacy_started' ||
               clientRequestId !== undefined && entry.clientRequestId !== clientRequestId)) return blocked;
-          if (operation === 'report' && entry) return status(operation, session, entry);
+          if (operation === 'report' && entry) return status(operation, session, entry,
+            entry.phase==='recent_cancelled'?{source:payload,retryCancelled:()=>true}:undefined);
           if (entry && entry.wireDigest !== wireHash) return blocked;
           if (confirmationRef!==undefined && (operation!=='expense'||entry?.phase!=='duplicate_warning'||
               entry.confirmationRef!==confirmationRef)) return blocked;
@@ -299,6 +369,8 @@
           const reply = await request(session.token, operation, { operationId: entry.operationId, clientRequestId: entry.clientRequestId,
             payload:commandInput(entry,payload),...(confirmationRef===undefined?{}:{confirmationRef}) });
           if (!current(operation, session)) return relogin;
+          if (operation==='report' && session.group!=='main' && reply?.status===428)
+            return recentReport(session,entry,payload,reply.data);
           if (operation==='report' && reply?.data?.operationId===entry.operationId &&
               typeof reply.data.reportProof==='string' && /^[A-Za-z0-9_-]{40,2048}$/.test(reply.data.reportProof)) {
             entry={...entry,reportProof:reply.data.reportProof};
@@ -328,7 +400,8 @@
           }
           const prior=operation==='report' ? reportRecord(session,clientRequestId) : null;
           if (!prior) return blocked;
-          return prior.entry.phase==='legacy_started' ? {state:'legacy_unknown'} : status(operation,prior.session,prior.entry);
+          return prior.entry.phase==='legacy_started' ? {state:'legacy_unknown'} : status(operation,prior.session,prior.entry,
+            prior.entry.phase==='recent_cancelled'?reportExit:undefined);
         },clientRequestId);
       },
       resumeExpense(inputIdentity, allowRetry, sourcePayload) {

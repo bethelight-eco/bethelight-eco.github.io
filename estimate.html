@@ -4190,8 +4190,20 @@ function reportCloudIdentity_(payload) {
   return [payload.report_submission_token,reportBusinessSubmissionKey_(payload)];
 }
 
+async function chooseRecentReport_(recent, minutes, snapshot) {
+  var session=window.ECOPITA_SESSION, preview=window._pendingPayload;
+  function live() {
+    return preview && window.ECOPITA_SESSION===session && window._pendingPayload===preview &&
+      reportWriteRoute()==='cloud' && JSON.stringify(generalReportSourceBody(preview))===snapshot;
+  }
+  if (!live()) return;
+  var answer=await _showRecentReportChoice_(recent,minutes);
+  if (!live()) return;
+  return answer==='continue' ? 'continue' : 'cancel';
+}
+
 function reportCloudClient_() {
-  if (!reportCommand) reportCommand = window.ECOPITA_S4_COMMAND.create({baseUrl:window.ECOPITA_FORM_READ_SITE.baseUrl,
+  if (!reportCommand) reportCommand = window.ECOPITA_S4_COMMAND.create({chooseRecentReport:chooseRecentReport_,baseUrl:window.ECOPITA_FORM_READ_SITE.baseUrl,
     getSession:function() { return window.ECOPITA_SESSION; }, storage:window.localStorage,
     fetch:window.fetch.bind(window), crypto:window.crypto, locks:navigator.locks});
   return reportCommand;
@@ -4248,6 +4260,12 @@ async function confirmSend() {
   button.textContent = '送信中...';
   function display(result) {
     if (window._pendingPayload !== payload) return;
+    if (result.state==='recent_cancelled') {
+      button.disabled=false;
+      button.textContent='送信する';
+      document.getElementById('report_pending_notice').classList.add('hidden');
+      return;
+    }
     button.disabled = result.state === 'accepted' || result.state === 'completed';
     button.textContent = '送信する';
     if (result.state === 'relogin') {
