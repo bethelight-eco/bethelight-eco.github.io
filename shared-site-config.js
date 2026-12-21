@@ -438,3 +438,6 @@ window.ECOPITA_FORM_READ_SITE = JSON.parse("{\"enabled\":{\"quote_lookup\":true}
 window.ECOPITA_ORDER_COMMAND = JSON.parse("{\"enabled\":true,\"mode\":\"primary\",\"siteSlot\":\"site_4\",\"groupId\":\"btl\",\"baseUrl\":\"https://portal-shadow-mhfanijn6a-an.a.run.app\"}");
 window.CONSENT_PHOTO_STAGE_BASE_URL = JSON.parse("\"https://db-read-68jgmyu8.an.gateway.dev\"");
 window.CONSENT_PHOTO_CLOUD_STAGE = JSON.parse("true");
+
+// Quote read outage fallback. Set false to disable all three reads.
+if (window.ECOPITA_DOCUMENT_GAS_FALLBACK === undefined) window.ECOPITA_DOCUMENT_GAS_FALLBACK = true;

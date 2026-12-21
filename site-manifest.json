@@ -126,8 +126,8 @@
     },
     {
       "path": "quote.html",
-      "size": 76000,
-      "sha256": "43e87e4274ca5ca3f2822f106a45461989325e82934c2d8306fab3821b835b7b"
+      "size": 76456,
+      "sha256": "77e5880664a24f569e60661f10fd52d3772368f4ffe91d8525db4e381892755a"
     },
     {
       "path": "receipt.html",
@@ -201,8 +201,8 @@
     },
     {
       "path": "shared-site-config.js",
-      "size": 26437,
-      "sha256": "e8bdf7e3137464530c4809e1f23bd9af33bb09295b9e9c77945cbb55e1d2ae51"
+      "size": 26608,
+      "sha256": "f4740656f200ee38e0161133cc2947997a9ffe21d2f820a29905081b938931a7"
     },
     {
       "path": "write-async-status.js",
@@ -233,6 +233,11 @@
       "path": "company-advconfirm-f5.js",
       "size": 3033,
       "sha256": "7ef7808094df35d9651121a2902ca2af6e27e12d5d0d1f74873714d75a57abe2"
+    },
+    {
+      "path": "shared-document-read.js",
+      "size": 5250,
+      "sha256": "2875e41d6b9bd06cfdb08204aef90a7c55dfed1856b9ac0f03e2684f1996da80"
     }
   ],
   "file_sources": [
@@ -352,9 +357,9 @@
     },
     {
       "path": "quote.html",
-      "source_commit": "efac61fa54bb2390fe9e7ac40abef01f88757d70",
-      "source_sha256": "43e87e4274ca5ca3f2822f106a45461989325e82934c2d8306fab3821b835b7b",
-      "sha256": "43e87e4274ca5ca3f2822f106a45461989325e82934c2d8306fab3821b835b7b"
+      "source_commit": "15921ceb7b1a17a2bbf44025c6749838d0e45a0b",
+      "source_sha256": "d8d6c95fa84574291f099a759b76b75112dac10fda21ffa75fe86c23c6eb31a4",
+      "sha256": "77e5880664a24f569e60661f10fd52d3772368f4ffe91d8525db4e381892755a"
     },
     {
       "path": "receipt.html",
@@ -393,6 +398,12 @@
       "sha256": "5ad13f66c3d54396cd9707fd2e3cf0f4b3b000b5cc4801b3496d768cc426ec32"
     },
     {
+      "path": "shared-document-read.js",
+      "source_commit": "15921ceb7b1a17a2bbf44025c6749838d0e45a0b",
+      "source_sha256": "2875e41d6b9bd06cfdb08204aef90a7c55dfed1856b9ac0f03e2684f1996da80",
+      "sha256": "2875e41d6b9bd06cfdb08204aef90a7c55dfed1856b9ac0f03e2684f1996da80"
+    },
+    {
       "path": "shared-email-check.js",
       "source_commit": "3ebb5c8daf5bd90c7d4f770c3c0e6fca799bde20",
       "source_sha256": "1f5d73e577846b43478ba6cdec8af79cf82c53f722f83f6a29ecff9a4cd5156d",
@@ -412,9 +423,9 @@
     },
     {
       "path": "shared-site-config.js",
-      "source_commit": "72341e7d68577102eb7c5c86b5941f98229578ef",
-      "source_sha256": "351c340e154aa7a6443072d05bfeeb814c2c4555a43d111ece45760105cae510",
-      "sha256": "e8bdf7e3137464530c4809e1f23bd9af33bb09295b9e9c77945cbb55e1d2ae51"
+      "source_commit": "15921ceb7b1a17a2bbf44025c6749838d0e45a0b",
+      "source_sha256": "670c7305dd1742f508620fe1fa95ed1ae5bb713acca167095c00194465082602",
+      "sha256": "f4740656f200ee38e0161133cc2947997a9ffe21d2f820a29905081b938931a7"
     }
   ]
 }
