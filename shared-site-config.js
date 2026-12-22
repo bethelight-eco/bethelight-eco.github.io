@@ -226,6 +226,10 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
     return Object.hasOwn(modes, config.siteSlot) && config.groupId === site.group ? config.siteSlot : null;
   }
   function mode(op, group) {
+    // Keep DB-only receipt lookups closed even when the site check fails.
+    if (op === 'receipt_lookup' && ['db','paused'].includes(modes.site_4.receipt_lookup)) {
+      return modes.site_4.receipt_lookup;
+    }
     var target = slot(group);
     if (target === 'main_switch' && op === 'company_dashboard') return 'off';
     return target && Object.hasOwn(modes[target], op) ? modes[target][op] : 'off';
@@ -248,9 +252,37 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
     }
     return false;
   }
-  function load(op, group, token, payload, current, existing) {
-    if (op === 'receipt_lookup' && /^(?:CP|EC|HC)-00000000$/.test(payload.case_id)) return existing();
+  function load(op, group, token, payload, current, existing, receiptGasBaseline) {
     var flag = mode(op, group);
+    if (op === 'receipt_lookup' && (flag === 'db' || flag === 'paused')) {
+      return (async function() {
+        var failed = {ok:false,companyReadBlocked:true};
+        function live() {
+          return !root.ECOPITA_SITE_BLOCKED && slot(group) === 'site_4' && root.ECOPITA_SITE.group === 'btl' &&
+            !root.ECOPITA_LOGOUT_USER?.pending && liveToken(token) && current();
+        }
+        try {
+          if (flag === 'paused' || !live() || !root.S2FormRead.validCase(payload.case_id)) return failed;
+          var response = await read();
+          if (!live()) return failed;
+          if (response.status === 403) return {ok:false,companyReadBlocked:true,caseDenied:true};
+          if (response.status !== 200) return failed;
+          var body = await response.json();
+          if (!live() || body?.contract !== 'f5-fake-v1' || body.mode !== 'db' || body.state !== 'ready') return failed;
+          var value = body.value;
+          if (value?.ok !== true || value.case_id_valid !== true || value.case_id !== payload.case_id) return failed;
+          if (value.can_issue === false && Array.isArray(value.paid_rows) && !value.paid_rows.length &&
+              ['発行済み','着金確認待ち','紙伝票の確認待ち','書類が必要'].includes(value.warning)) {
+            return {ok:true,case_id_valid:true,case_id:payload.case_id,can_issue:false,warning:value.warning,paid_rows:[]};
+          }
+          var dto = root.S2FormRead.companyReceipt(value,payload.case_id);
+          if (dto.can_issue !== true || dto.doc_requirement_met !== true || !dto.paid_rows.length ||
+              dto.paid_rows.some(function(row){ return row.already_receipted !== false || row.receipt_identity_state !== 'no'; })) return failed;
+          return dto;
+        } catch (_) { return failed; }
+      })();
+    }
+    if (op === 'receipt_lookup' && /^(?:CP|EC|HC)-00000000$/.test(payload.case_id)) return existing();
     if (flag !== 'primary' && flag !== 'shadow') return existing();
     var target = slot(group);
     function active() { return !root.ECOPITA_SITE_BLOCKED && slot(group) === target && liveToken(token) && current(); }
@@ -262,11 +294,55 @@ window.ECOPITA_MAIN_SCREEN_READS = Object.freeze({
       if (root.ECOPITA_SITE.group === 'main') headers['X-Company-Group'] = group;
       return root.fetch(service+'/interface/f5/company/read/'+op, {
         method:'POST',headers:headers,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
-        cache:'no-store',signal:AbortSignal.timeout(10000),body:JSON.stringify({operation:op,payload:payload})
+        cache:'no-store',signal:AbortSignal.timeout(flag === 'db' ? 6000 : 10000),body:JSON.stringify({operation:op,payload:payload})
       });
     }
     if (flag === 'shadow') {
       var baseline = existing();
+      if (op === 'receipt_lookup' && target === 'site_4' && root.ECOPITA_SITE.group === 'btl' &&
+          typeof receiptGasBaseline === 'function') {
+        var receiptFields = ['ok','case_id_valid','can_issue','doc_requirement_met','paper_slip','warning',
+          'name','recipient_name','email','cc_emails','tel','address','equipment','staff_id','customer_type',
+          'company_name','contact_name','contract_ids','contract_doc_nos','estimate_doc_nos','invoice_doc_nos',
+          'service_date','service_date_jp','default_receipt_site','default_receipt_work','default_receipt_proviso_base',
+          'paid_rows','aggregate_available','existing_receipt_count','paid_total_inc','default_payment_method'];
+        function receiptSnapshot(value) {
+          if (value?.ok !== true || value.case_id !== payload.case_id) return null;
+          var dto = root.S2FormRead.companyReceipt(value,payload.case_id);
+          return receiptFields.map(function(key){return JSON.stringify(canonical(dto[key]));});
+        }
+        var receiptLegacy = Promise.resolve(baseline).then(function(value) {
+          if (!receiptGasBaseline()) return null;
+          if (value?.ok === false && value.retryable !== true &&
+              (['group_site_forbidden','permission_denied'].includes(value.reason) ||
+                ['TARGET_ACCESS_REVOKED','権限がありません'].includes(value.error))) return 'denied';
+          return receiptSnapshot(value);
+        }).catch(function(){return null;});
+        Promise.resolve().then(async function() {
+          if (!active()) return;
+          var response = await read();
+          if (response.status !== 200) return;
+          var cloud = await response.json();
+          if (cloud?.contract !== 'f5-fake-v1' || cloud.state !== 'ready' || cloud.mode !== 'shadow' ||
+              typeof cloud.comparison_id !== 'string' ||
+              !/^[A-Za-z0-9_-]{32,1024}\.[a-f0-9]{64}$/.test(cloud.comparison_id)) return;
+          var right = receiptSnapshot(cloud.value);
+          var left = await receiptLegacy;
+          if (!right || !left || !active() || root.ECOPITA_SITE.group !== 'btl') return;
+          var differences = left === 'denied' ? ['ok'] : receiptFields.filter(function(key,index) {
+            return left[index] !== right[index];
+          });
+          await root.fetch(service+'/interface/f5/company/read/receipt_lookup/compare', {
+            method:'POST',headers:{'Content-Type':'application/json','X-Read-Contract':'f5-fake-v1',
+              'X-Request-ID':root.crypto.randomUUID(),Authorization:'Bearer '+token},
+            mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',
+            signal:AbortSignal.timeout(5000),body:JSON.stringify({
+              operation:op,payload:{differences:differences,comparison_id:cloud.comparison_id}
+            })
+          });
+        }).catch(function(){});
+        return baseline;
+      }
       if (op === 'reward' && root.ECOPITA_SITE.group !== 'main' &&
           ['bootstrap','changeDate','viewReferree'].includes(payload.action)) {
         var rewardAction = payload.action;
