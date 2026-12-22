@@ -441,3 +441,4 @@ window.CONSENT_PHOTO_CLOUD_STAGE = JSON.parse("true");
 
 // Quote read outage fallback. Set false to disable all three reads.
 if (window.ECOPITA_DOCUMENT_GAS_FALLBACK === undefined) window.ECOPITA_DOCUMENT_GAS_FALLBACK = true;
+window.ECOPITA_EXPENSE_SCREEN = {"siteSlot":"site_4","groupId":"btl","expense":"cloud","pilotStaff":[],"gasFallback":{"expense":false}};
