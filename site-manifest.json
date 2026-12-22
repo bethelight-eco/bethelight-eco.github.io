@@ -111,8 +111,8 @@
     },
     {
       "path": "login.html",
-      "size": 35246,
-      "sha256": "a394d5a0374b3a9366aa69b8fded4992e9cb8cf5b73aa98917da3da7eadeeadc"
+      "size": 37288,
+      "sha256": "1cf34315995636d591a382abcba3ed8faa4205d3e3c3bad25d238823e9b28fe0"
     },
     {
       "path": "portal.html",
@@ -339,9 +339,9 @@
     },
     {
       "path": "login.html",
-      "source_commit": "dca1dab226f4213ae50e0baf591800ba79626555",
+      "source_commit": "798cb97e4f78f03019755629e8c21427ea5a8c62",
       "source_sha256": "5389e8cf3b6eccf028b977d1ce33d1144ea7838de3e9ac21263fb1fa790160d2",
-      "sha256": "a394d5a0374b3a9366aa69b8fded4992e9cb8cf5b73aa98917da3da7eadeeadc"
+      "sha256": "1cf34315995636d591a382abcba3ed8faa4205d3e3c3bad25d238823e9b28fe0"
     },
     {
       "path": "main-screen-f5.js",
