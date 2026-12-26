@@ -519,3 +519,12 @@ window.CONSENT_PHOTO_CLOUD_STAGE = JSON.parse("true");
 // Quote read outage fallback. Set false to disable all three reads.
 if (window.ECOPITA_DOCUMENT_GAS_FALLBACK === undefined) window.ECOPITA_DOCUMENT_GAS_FALLBACK = true;
 window.ECOPITA_EXPENSE_SCREEN = {"siteSlot":"site_4","groupId":"btl","expense":"cloud","pilotStaff":[],"gasFallback":{"expense":false}};
+
+(function (root) {
+  const group = root.ECOPITA_SITE.group;
+  const table = root.ECOPITA_RECEIPT_KINDS;
+  if (!table || typeof table !== 'object' || Array.isArray(table) || !Object.hasOwn(table, group)) return;
+  const row = table[group];
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return;
+  root.ECOPITA_DOCUMENT_F4 = {...root.ECOPITA_DOCUMENT_F4, receiptKinds:{[group]:row}};
+})(window);
