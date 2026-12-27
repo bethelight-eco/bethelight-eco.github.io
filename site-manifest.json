@@ -26,8 +26,8 @@
     },
     {
       "path": "cases.html",
-      "size": 32892,
-      "sha256": "11a2067952f343eb0a971c43d1f7bd71217458d27f5cdaa52cf2e0c114358c41"
+      "size": 33713,
+      "sha256": "8ba2557ac0f6037cfc84198300b7c838d66ae1ec796f6e7223b638aef870c768"
     },
     {
       "path": "company_dashboard.html",
@@ -116,8 +116,8 @@
     },
     {
       "path": "portal.html",
-      "size": 64896,
-      "sha256": "b442b3c327ec9141f1d610602afaf6c605f3949409cfad7fe28c1feba6a41c04"
+      "size": 65353,
+      "sha256": "9995ef182058bbf2ccd817db5faa20059fed5e538b26343c6709914cd45486a1"
     },
     {
       "path": "privacy.html",
@@ -249,9 +249,9 @@
     },
     {
       "path": "cases.html",
-      "source_commit": "8e416e0cb264520d3d535fd4044f7fc881918c05",
-      "source_sha256": "4e17d0524a7e6aaddd3008a06b4b06781500c7810299d212c30b1888eff4eb61",
-      "sha256": "11a2067952f343eb0a971c43d1f7bd71217458d27f5cdaa52cf2e0c114358c41"
+      "source_commit": "138a8ee68edbc33e0ba1206d391a509e9a7a9626",
+      "source_sha256": "1da1f7ae45e36ec0f9d601b77217b823d3123ca137f9dbe942db232c4079cdd7",
+      "sha256": "8ba2557ac0f6037cfc84198300b7c838d66ae1ec796f6e7223b638aef870c768"
     },
     {
       "path": "company_dashboard.html",
@@ -363,9 +363,9 @@
     },
     {
       "path": "portal.html",
-      "source_commit": "8e416e0cb264520d3d535fd4044f7fc881918c05",
-      "source_sha256": "26f77229ebb99816b4a46bca7241549ded8b33a0d993f25b72e5479950589cc8",
-      "sha256": "b442b3c327ec9141f1d610602afaf6c605f3949409cfad7fe28c1feba6a41c04"
+      "source_commit": "138a8ee68edbc33e0ba1206d391a509e9a7a9626",
+      "source_sha256": "86c05fc2efe2b9f5965b246e97767c4e942e6251c7ef585e985419cee72e4f8e",
+      "sha256": "9995ef182058bbf2ccd817db5faa20059fed5e538b26343c6709914cd45486a1"
     },
     {
       "path": "privacy.html",
