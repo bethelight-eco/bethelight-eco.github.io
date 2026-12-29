@@ -66,8 +66,8 @@
     },
     {
       "path": "estimate.html",
-      "size": 370298,
-      "sha256": "02e67ff0eef349625b192166c7d50ab8a97c8e80a2203468373a801862e54bc1"
+      "size": 384332,
+      "sha256": "703a70dfa75e40b6350a52e376b4dd3443952dbc7169411b810620da6feac73f"
     },
     {
       "path": "expense.html",
@@ -226,8 +226,8 @@
     },
     {
       "path": "s4-screen-command.js",
-      "size": 63178,
-      "sha256": "bceaa07eb15927e27959f340e6993522a984936910a7ca5de8c8ee6d8b295b8b"
+      "size": 72607,
+      "sha256": "7d6eb33313e9b1268b07c708aea0d60bf9b1069397a2cc1a5b592a9b95079151"
     },
     {
       "path": "company-advconfirm-f5.js",
@@ -305,7 +305,7 @@
       "path": "estimate.html",
       "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
       "source_sha256": "6cf56e47bbd1727fa832b8384ee7470c621fc5826e9d8801255a3f518eabdf72",
-      "sha256": "02e67ff0eef349625b192166c7d50ab8a97c8e80a2203468373a801862e54bc1"
+      "sha256": "703a70dfa75e40b6350a52e376b4dd3443952dbc7169411b810620da6feac73f"
     },
     {
       "path": "expense-photo.js",
@@ -407,7 +407,7 @@
       "path": "s4-screen-command.js",
       "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
       "source_sha256": "7e9fff77b3f4229739d7e48f97adb451ca94fc5321583d5115d00bf4ccc13b39",
-      "sha256": "bceaa07eb15927e27959f340e6993522a984936910a7ca5de8c8ee6d8b295b8b"
+      "sha256": "7d6eb33313e9b1268b07c708aea0d60bf9b1069397a2cc1a5b592a9b95079151"
     },
     {
       "path": "shared-auth.js",
