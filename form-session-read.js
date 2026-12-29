@@ -129,9 +129,18 @@
     for (const key of ['contract_ids', 'contract_doc_nos']) {
       if (Array.isArray(dto[key])) sanitized[key] = dto[key].map(strip);
     }
+    const paper = dto.paper_slip;
+    if (paper && typeof paper === 'object' && !Array.isArray(paper) &&
+        typeof paper.request_id === 'string' && /^PSR-[0-9]{6}-[0-9]{4}-[a-f0-9]{12}$/.test(paper.request_id)) {
+      sanitized.paper_slip = {...paper, request_id: ''};
+    }
     if (Array.isArray(dto.paid_rows)) sanitized.paid_rows = dto.paid_rows.map(row => {
       if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
       const item = {...row};
+      if (typeof item.sales_record_id === 'string' &&
+          /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(item.sales_record_id)) {
+        item.sales_record_id = '';
+      }
       if (Object.hasOwn(row, 'contract_id')) item.contract_id = strip(row.contract_id);
       if (typeof row.z_key === 'string') {
         if (receiptOrderKey.test(row.z_key)) item.z_key = row.z_key.replace(receiptOrderKey, (value, cid) => value.replace(cid, ''));
@@ -145,12 +154,19 @@
         sanitized.paid_rows?.some(row => malformed(row.contract_id) || malformed(row.z_key))) throw Error('dto_invalid');
     return sanitized;
   }
+  const receiptOriginal = /(?:^|[^\p{L}\p{N}])(?:AC|AR|ES|AP|AT|GP|AG)\s*[-_]?\s*\d{4,}/iu;
+  function hasReceiptOriginal(value) {
+    if (typeof value === 'string') return receiptOriginal.test(value);
+    return value !== null && typeof value === 'object' &&
+      Object.entries(value).some(([key, item]) => receiptOriginal.test(key) || hasReceiptOriginal(item));
+  }
   function companyReceipt(value, caseId) {
     if (!validCase(caseId)) throw Error('dto_invalid');
     const dto = project(value, 'receipt_lookup', caseId);
     const inspection = JSON.stringify(anonymizeReceiptContractFields(dto));
     if (/AC-\d{6}-\d{4}-[0-9A-Z]{3}/i.test(inspection) ||
         /(?:^|[^\p{L}\p{N}])(?:AC|AR|ES|AP|AT|GP|AG)\s*[-_]?\s*\d{4,}/iu.test(inspection)) throw Error('dto_invalid');
+    if (hasReceiptOriginal(anonymizeReceiptContractFields(dto))) throw Error('dto_invalid');
     return dto;
   }
   const instance = Object.freeze({ create, validCase, companyReceipt });

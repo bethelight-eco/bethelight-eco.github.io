@@ -86,8 +86,8 @@
     },
     {
       "path": "form-session-read.js",
-      "size": 10410,
-      "sha256": "9d295c22504f7eaec9be21339289fb48d60b2d43512b96b4f2979416872cca52"
+      "size": 11356,
+      "sha256": "751b05edc144cebea3b17ba66bac89a3d76607b5090c6e399c7924d8a028fd16"
     },
     {
       "path": "go.html",
@@ -126,13 +126,13 @@
     },
     {
       "path": "quote.html",
-      "size": 77443,
-      "sha256": "bd3662da8eff5a7fdb55ea8a84931145f296517da2d1b48f8a022b989877aaa3"
+      "size": 77434,
+      "sha256": "c370d754845b10bb3cfbc3ef2f8e8a22f352f345ac3f308289111642b44615b3"
     },
     {
       "path": "receipt.html",
-      "size": 69636,
-      "sha256": "59a720fab64f74b68a5e7b8d9d428c8f8710340cf6e9bab3a42f18b9cf406666"
+      "size": 69627,
+      "sha256": "df48a44cb216c16a2b2c1e3ac0502c130db1ab13de2ae8fd8aa24b00e1313f4c"
     },
     {
       "path": "resend.html",
@@ -141,8 +141,8 @@
     },
     {
       "path": "reserve.html",
-      "size": 27454,
-      "sha256": "a98d9273ca436575088be13148641339088555b135e06ca36dc4b729c74e9d1e"
+      "size": 27445,
+      "sha256": "3317e0367a4c130cdac75f225f3d704a368369d8c97e82a9ba3f9cb6f630bd93"
     },
     {
       "path": "reward.html",
@@ -327,9 +327,9 @@
     },
     {
       "path": "form-session-read.js",
-      "source_commit": "8e416e0cb264520d3d535fd4044f7fc881918c05",
+      "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
       "source_sha256": "62c3465413a681ccb2855846f9dc772e1cf5c6cec1c383e6ce5962f4391fabd8",
-      "sha256": "9d295c22504f7eaec9be21339289fb48d60b2d43512b96b4f2979416872cca52"
+      "sha256": "751b05edc144cebea3b17ba66bac89a3d76607b5090c6e399c7924d8a028fd16"
     },
     {
       "path": "go.html",
@@ -375,15 +375,15 @@
     },
     {
       "path": "quote.html",
-      "source_commit": "c211a5cc756b7cce04e5fafa2c84c5e2d3c3baae",
-      "source_sha256": "489d873ac71229e799f001954d393b14515f237c94f8db4e3bcc7745160f80e4",
-      "sha256": "bd3662da8eff5a7fdb55ea8a84931145f296517da2d1b48f8a022b989877aaa3"
+      "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
+      "source_sha256": "346a68805114ce88d211d3cdfdef0f74a864e61bdd820bad197b23dcbb19c7a5",
+      "sha256": "c370d754845b10bb3cfbc3ef2f8e8a22f352f345ac3f308289111642b44615b3"
     },
     {
       "path": "receipt.html",
-      "source_commit": "c211a5cc756b7cce04e5fafa2c84c5e2d3c3baae",
-      "source_sha256": "67b8b275b60440a6f99a0dc48da8a1bc9e535e97aacdf4449d5d03fcb5fe961f",
-      "sha256": "59a720fab64f74b68a5e7b8d9d428c8f8710340cf6e9bab3a42f18b9cf406666"
+      "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
+      "source_sha256": "499c9f42009aadf4ebbf560f2969cac61e86e6bdbb2296cbaa7d98cd389e501b",
+      "sha256": "df48a44cb216c16a2b2c1e3ac0502c130db1ab13de2ae8fd8aa24b00e1313f4c"
     },
     {
       "path": "resend.html",
@@ -393,9 +393,9 @@
     },
     {
       "path": "reserve.html",
-      "source_commit": "c211a5cc756b7cce04e5fafa2c84c5e2d3c3baae",
-      "source_sha256": "b848f941b76e3023e3a23ae39961260fa37382e5a74a4c5e3961ccec516fc909",
-      "sha256": "a98d9273ca436575088be13148641339088555b135e06ca36dc4b729c74e9d1e"
+      "source_commit": "e8055c41ffa0db3e29d4a07ade8eb339e259035c",
+      "source_sha256": "3fa2e53a244385750fed7a6b5a84de250a6cef13d763a41c6f60c4b6c3d8cf5f",
+      "sha256": "3317e0367a4c130cdac75f225f3d704a368369d8c97e82a9ba3f9cb6f630bd93"
     },
     {
       "path": "reward.html",
