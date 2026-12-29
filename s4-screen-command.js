@@ -437,6 +437,22 @@
       return {state:'legacy_unknown'};
     }
 
+    // Only a scoped POST refusal may retire this exact Cloud request. A
+    // status lookup, generic hold, or late reply can never allocate a number.
+    function renewExpiredReport(session, entry, reply, renew) {
+      if (session.group==='main' || !screenSite || screenGroup(screenSite,getSession())!==session.group ||
+          reply?.status!==423 ||
+          reply.data?.state!=='hold' || reply.data.reason!=='anchor_expired' ||
+          reply.data.operationId!==entry.operationId ||
+          Object.keys(reply.data).sort().join(',')!=='contract,operationId,reason,state') return;
+      if (typeof renew!=='function' || !locks?.request || entry.phase!=='pending' ||
+          !current('report',session) || !reportsByCloud(getSession(),session.group) ||
+          storage.getItem(session.key)!==JSON.stringify(entry) ||
+          renew(entry.clientRequestId)!==true) return wait;
+      storage.removeItem(session.key);
+      return {state:'renewed'};
+    }
+
     function allowsLegacyPost(reply,entry) {
       return reply?.status===423 && reply.data.operationId===entry.operationId &&
         reply.data.state==='hold' && reply.data.reason==='legacy_allowed';
@@ -666,6 +682,8 @@
           save(session.key,next);
           const answer=await request(session.token,operation,{operationId:next.operationId,clientRequestId:next.clientRequestId,payload:source});
           if (!current(operation,session)) return relogin;
+          const renewed=operation==='report' && renewExpiredReport(session,next,answer,reportExit?.renewExpired);
+          if (renewed) return renewed;
           if (restoreEditedConflict(session,next,answer)) return {state:'conflict'};
           if (answer?.data.operationId===next.operationId && typeof answer.data.reportProof==='string' &&
               /^[A-Za-z0-9_-]{40,2048}$/.test(answer.data.reportProof)) {
@@ -695,6 +713,8 @@
         save(session.key,next);
         const answer=await request(session.token,operation,{operationId:next.operationId,clientRequestId:next.clientRequestId,payload:source});
         if (!current(operation,session)) return relogin;
+        const renewed=operation==='report' && renewExpiredReport(session,next,answer,reportExit?.renewExpired);
+        if (renewed) return renewed;
         if (restoreEditedConflict(session,next,answer)) return {state:'conflict'};
         if (permitLegacy && allowsLegacyPost(answer,next)) return dispatchReportLegacy(session,next,reportExit.legacy,true);
         if (operation==='report' && session.group!=='main' && answer?.status===428)
@@ -864,7 +884,7 @@
           save(session.key,{...pending,phase:'pending',retryAfterRead:true});
         });
       },
-      submit({ operation, payload, allowLegacy, legacy, inputIdentity = payload, clientRequestId, confirmationRef, closedOptions, caseScope }) {
+      submit({ operation, payload, allowLegacy, legacy, inputIdentity = payload, clientRequestId, confirmationRef, closedOptions, caseScope, renewExpired }) {
         return exclusive(operation, inputIdentity, async session => {
           if (session.companyReservation) return companyReservationSubmit(session,payload,{legacy,allowLegacy});
           const hash = session.hash;
@@ -873,7 +893,7 @@
           if (!current(operation,session)) return relogin;
           let entry = entryFor(session,true);
           if (clientRequestId !== undefined && !uuid.test(clientRequestId)) return blocked;
-          const reportExit=operation==='report'?{source:payload,retryCancelled:()=>true,legacy:allowLegacy===true?legacy:undefined}:undefined;
+          const reportExit=operation==='report'?{source:payload,renewExpired,retryCancelled:()=>true,legacy:allowLegacy===true?legacy:undefined}:undefined;
           if (operation === 'report' && !entry) {
             const prior=reportRecord(session,clientRequestId);
             if (prior) return prior.entry.phase==='legacy_started' ? blocked : status(operation,prior.session,prior.entry,reportExit);
@@ -919,6 +939,8 @@
           const reply = await request(session.token, operation, { operationId: entry.operationId, clientRequestId: entry.clientRequestId,
             payload:commandInput(entry,payload),...(confirmationRef===undefined?{}:{confirmationRef}) });
           if (!current(operation, session)) return relogin;
+          const renewed=operation==='report' && renewExpiredReport(session,entry,reply,renewExpired);
+          if (renewed) return renewed;
           if (operation==='report' && session.group!=='main' && reply?.status===428)
             return recentReport(session,entry,payload,reply.data);
           if (operation==='report' && reply?.data?.operationId===entry.operationId &&

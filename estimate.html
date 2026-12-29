@@ -5106,7 +5106,7 @@ function reportGasRecovery_(caseId) {
   catch (_) { return false; }
 }
 
-function reportDocumentCurrent_(p, decision) {
+function reportDocumentCurrent_(p, decision, renewing) {
   var saved = reportReadPendingSubmission_(p.case_id, Date.now());
   var durable = JSON.parse(localStorage.getItem(reportPendingStorageKey_(p.case_id)));
   return reportSamePreview_(durable?.payload,p) && durable.sent === saved?.sent &&
@@ -5114,7 +5114,53 @@ function reportDocumentCurrent_(p, decision) {
     reportAttachmentSession_() === decision.token && reportDocumentOwner_(p,decision.group) &&
     reportSamePreview_(saved?.payload,p) && (!saved.documentRoute ||
       saved.documentRoute === decision.route && saved.documentGroup === decision.group) &&
-    reportBusinessSubmissionKey_(saved.payload,true) === reportBusinessSubmissionKey_(p,true);
+    (reportBusinessSubmissionKey_(saved.payload,true) === reportBusinessSubmissionKey_(p,true) ||
+     renewing === true && reportSameStagedRenewal_(saved.payload,p));
+}
+
+// Two tabs may have staged the same image under different temporary IDs.
+// Only a confirmed expired submission may discard those IDs before re-selection.
+function reportSameStagedRenewal_(saved, p) {
+  var a = reportStagedPhoto_(saved), b = reportStagedPhoto_(p);
+  if (!a || !b || !a.photo_id || !b.photo_id || !/^[a-f0-9]{64}$/.test(a.sha256) ||
+      a.sha256 !== b.sha256 || a.mime !== b.mime) return false;
+  var copy = reportPendingSafePayload_(p);
+  copy.report_attachment.photo.photo_id = a.photo_id;
+  return reportBusinessSubmissionKey_(saved,true) === reportBusinessSubmissionKey_(copy,true);
+}
+
+// Runs inside the old request's Web Lock, after a specific Cloud refusal.
+// Persist the new draft before releasing the old command. Never send it here.
+function reportRenewExpiredCloud_(p, decision, token) {
+  if (!decision || decision.route !== 'cloud' || p.report_submission_token !== token ||
+      reportWriteRoute() !== 'cloud' || reportAttachmentCase_() !== p.case_id ||
+      !reportDocumentCurrent_(p,decision,true) || reportSamePreview_(window._submittedPayload,p) ||
+      reportEditedAfterPreview_) return false;
+  var saved = reportReadPendingSubmission_(p.case_id,Date.now());
+  if (!saved || saved.sent || saved.intake_id || saved.restored || saved.documentRoute !== 'cloud') return false;
+  var key = reportPendingStorageKey_(p.case_id) + ':renewed:' + token;
+  var next = JSON.parse(localStorage.getItem(key));
+  if (!next) {
+    next = {report_submission_at:reportSubmissionJstStamp_(),report_submission_token:reportSubmissionUuid_()};
+    if (next.report_submission_token === token) return false;
+    localStorage.setItem(key,JSON.stringify(next));
+  }
+  if (!REPORT_SUBMISSION_TOKEN_RE_.test(next.report_submission_token) || next.report_submission_token === token ||
+      !/^\d{14}$/.test(next.report_submission_at)) return false;
+  var fresh = Object.assign({},saved.payload,{report_submission_at:next.report_submission_at,
+    report_submission_token:next.report_submission_token});
+  delete fresh.confirm_new_report;
+  // Keep only the image fingerprint. A grant or stage belongs to the old number.
+  if (reportStagedPhoto_(fresh)) {
+    var oldPhoto = fresh.report_attachment.photo;
+    fresh.report_attachment = Object.assign({},fresh.report_attachment,{
+      photo:{mime:oldPhoto.mime,sha256:oldPhoto.sha256}
+    });
+    delete fresh.report_attachment_operation_id;
+  }
+  reportSavePendingEnvelope_({version:1,case_id:p.case_id,saved_at_ms:Date.now(),sent:false,
+    payload:fresh});
+  return true;
 }
 
 function reportPinDocument_(p, decision) {
@@ -5224,6 +5270,31 @@ async function confirmSend() {
     if (!reportSamePreview_(window._pendingPayload,payload) ||
         reportSamePreview_(window._submittedPayload,payload) ||
         window._pendingPayload !== payload && (result.legacy || button.textContent === '受付状況を確認')) return;
+    if (result.state === 'renewed') {
+      if (reportPollStop) reportPollStop();
+      reportSentOnPage_.delete(payload.report_submission_token);
+      delete reportStagedPhotoNonceMemory_[payload.report_submission_token];
+      window._pendingPayload = null;
+      hidePreview();
+      button.disabled = false;
+      button.textContent = '送信する';
+      var notice = document.getElementById('report_pending_notice');
+      var again = '';
+      if (reportStagedPhoto_(payload)) {
+        var ui = reportAttachmentUi_;
+        ui.photo = null; ui.photoBusy = false; ui.photoSelection++;
+        var previewImage = document.getElementById('report_slip_photo_preview');
+        previewImage.style.display = 'none';
+        previewImage.removeAttribute('src');
+        again = '写真をもう一度選んでください。';
+        document.getElementById('report_slip_photo_status').textContent = again;
+      }
+      notice.textContent = '前回の送信情報が古くなっていました。' + again +
+        '内容を確かめて、もう一度送信してください。ほかの端末で送り終えた時は、送らないでください。';
+      notice.classList.remove('hidden');
+      alert(notice.textContent);
+      return;
+    }
     if (result.state==='recent_cancelled') {
       reportSentOnPage_.delete(payload.report_submission_token);
       button.disabled=false;
@@ -5407,6 +5478,7 @@ async function confirmSend() {
             ? sendGasReport({windowExit:true}) : {notSent:true};
         } : undefined
       } : undefined;
+      if (exit && onPress===true) exit.renewExpired = renewExpired;
       var posted = reportSentOnPage_.get(token);
       if (posted && !await reportCommand.hasPending('report',identity,token)) {
         var sharedState = reportSharedClosedState_(payload);
@@ -5452,9 +5524,11 @@ async function confirmSend() {
       result = await reportCommand.submit({ operation:'report', payload:sourceBody, inputIdentity:identity,
         clientRequestId:payload.report_submission_token, allowLegacy:!protectedReport && !pending && route === 'cloud' &&
           window.ECOPITA_S4_SCREENS?.gasFallback?.estimate === true,
+        renewExpired:renewExpired,
         legacy:protectedReport ? undefined : function() { return window._pendingPayload === payload ? sendGasReport({windowExit:true}) : {notSent:true}; } });
     } else { display({state:'blocked'}); return; }
     display(result);
+    function renewExpired(number) { return reportRenewExpiredCloud_(payload,decision,number); }
     if (result.state === 'accepted' || result.state === 'waiting') {
       reportPollStop = window.ECOPITA_S4_COMMAND.poll({ document:document, report:display,read:readReportStatus });
     }
